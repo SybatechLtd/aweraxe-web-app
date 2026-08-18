@@ -44,14 +44,16 @@
   color: $subStatus-contract-termination;
 }
 
-.mat-step-header .mat-step-icon-state-done {
-  background-color: $state-done;
+/* The done-step badge used to be painted $state-done (#2af72a) here. The
+   console gives the wizard strip its colour through Material's own stepper
+   tokens, and this rule outranked them at (0,2,0), so a finished step came
+   out in a green that belongs to no palette. Colour now comes from section 11
+   of theme/_console.scss; the transfer-status classes below are unrelated to
+   the stepper and keep their own rules. */
+.status-transfer-progress {
+  color: $status-transfer-progress;
+}
 
-  .status-transfer-progress {
-    color: $status-transfer-progress;
-  }
-
-  .status-transfer-hold {
-    color: $status-transfer-hold;
-  }
+.status-transfer-hold {
+  color: $status-transfer-hold;
 }

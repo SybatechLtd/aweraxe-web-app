@@ -74,7 +74,7 @@
   --overline-tracking: 1.8px;
 
   /* -- Geometry: square, hairline, no resting elevation ------------------ */
-  --radius-control: 2px;
+  --radius-control: 3px;
   --radius-card: 0;
   --radius-sheet: 5px;
   --hairline: 1px;
@@ -91,7 +91,23 @@
   --w-nav-pane: 256px;
   --w-nav-pane-collapsed: 56px;
   --w-properties-pane: 320px;
+  --w-guidance-pane: 320px;
+
+  /* Board 3's form column: three 249px fields, two 20px gaps, 26px insets.
+     Forms are bounded to this rather than stretched across the working
+     column -- a 470px "First name" box is not a better first name box. */
+  --w-form-column: 840px;
   --sheet-inset: 14px;
+
+  /* Form geometry. The label sits above the control rather than inside it,
+     so a field is a three-part stack: label band, gap, 40px box. */
+  --h-field-label: 17px;
+  --field-inset: 13px;
+  --gap-field-label: 5px;
+  --gap-field-row: 20px;
+  --gap-field-stack: 14px;
+  --h-form-group-head: 44px;
+  --h-footer-bar: 60px;
 
   /* -- Material: where glass is allowed ----------------------------------
      Mica is an opaque base faintly tinted by what sits behind it; Acrylic is

@@ -5,10 +5,17 @@
 @use 'theme/deeppurple-amber' as *;
 @use 'theme/purple-green.scss' as *;
 
-// AweraXe console surface language. Must follow the Material theme so it can
-// override the generated component styles.
-@use 'theme/console';
+// The legacy flex/spacing helpers come first so the console can override them.
+// They are plain single-class rules (.container, .layout-row, .flex-48), so at
+// equal specificity whichever loads last wins -- and with the console first,
+// every rule it wrote that collided with a helper silently lost. Layout
+// anchoring is the console's call now.
 @use 'assets/styles/helper';
+
+// AweraXe console surface language. Must follow both the Material theme and
+// the helpers so it can override the generated component styles and the
+// legacy utilities.
+@use 'theme/console';
 @use 'lightgallery/scss/lightgallery' as *;
 @use 'lightgallery/scss/lg-thumbnail' as *;
 @use 'lightgallery/scss/lg-zoom' as *;
@@ -542,16 +549,11 @@
   align-items: center;
 }
 
-.mat-mdc-form-field {
-  .mat-mdc-input-element::placeholder {
-    font-size: 14px !important;
-    color: #999 !important;
-  }
-
-  .mdc-floating-label {
-    font-size: 14px !important;
-  }
-}
+/* The field label and placeholder used to be pinned here at 14px with a #999
+   placeholder. Both now come from the console's control language in
+   theme/_console.scss -- 13px/500 for the label above the box, --muted for the
+   placeholder, which #999 did not meet at 4.5:1. Left as a note because the
+   !important here silently beat every later rule. */
 
 @media (width <= 768px) {
   .flex-lt-md-50 {
