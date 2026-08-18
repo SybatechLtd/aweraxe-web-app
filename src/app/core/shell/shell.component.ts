@@ -14,6 +14,7 @@ import { SidenavComponent } from './sidenav/sidenav.component';
 import { ToolbarComponent } from './toolbar/toolbar.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { ContentComponent } from './content/content.component';
+import { RibbonComponent } from './ribbon/ribbon.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -32,6 +33,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     SidenavComponent,
     MatSidenavContent,
     ToolbarComponent,
+    RibbonComponent,
     BreadcrumbComponent,
     ContentComponent,
     FooterComponent,
@@ -47,8 +49,8 @@ export class ShellComponent implements OnInit, OnDestroy {
   isHandset$: Observable<boolean> = this.breakpointObserver
     .observe(Breakpoints.Handset)
     .pipe(map((result) => result.matches));
-  /** Sets the initial state of sidenav as collapsed. Not collapsed if false. */
-  sidenavCollapsed = true;
+  /** The pane opens at its full 256px; the rail is the deliberate choice. */
+  sidenavCollapsed = false;
   /** Progress bar mode. */
   progressBarMode: string;
   /** Subscription to progress bar. */
@@ -71,6 +73,14 @@ export class ShellComponent implements OnInit, OnDestroy {
   toggleCollapse($event: boolean) {
     this.sidenavCollapsed = $event;
     this.cdr.detectChanges();
+  }
+
+  /**
+   * Flips the pane between the 256px pane and the 56px rail. Raised both by the
+   * pane's own header chevron and by the ribbon's View tab.
+   */
+  toggleSidenavCollapse() {
+    this.toggleCollapse(!this.sidenavCollapsed);
   }
 
   /**

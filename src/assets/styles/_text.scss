@@ -8,10 +8,10 @@ html {
 }
 
 body {
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  font-family: var(--font-body);
   font-weight: 400;
   font-size: 14px;
-  color: rgb(0 0 0 / 87%);
+  color: var(--ink);
   line-height: 1.5;
   letter-spacing: normal;
 }
@@ -21,10 +21,7 @@ body {
 .mat-typography .mat-h1,
 .mat-typography .mat-headline,
 .mat-typography h1 {
-  font:
-    400 24px/32px Roboto,
-    'Helvetica Neue',
-    sans-serif;
+  font: 400 24px/32px var(--font-body);
   letter-spacing: normal;
   margin: 0 0 16px;
 }

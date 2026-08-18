@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="h-full bg-gray-100">
+<html lang="en" class="h-full">
   <head>
     <meta charset="utf-8" />
     <title>{{'APP_NAME' | translate}}</title>
@@ -8,13 +8,24 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
 
+    <meta name="theme-color" content="#1557B0" />
+
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="icon" type="image/png" href="assets/images/MifosX_logo.png" sizes="182x184" />
-    <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon.png" sizes="182x184" />
+    <link rel="icon" type="image/png" href="assets/images/awer-icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="manifest.json" />
 
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Mono:300" rel="stylesheet" />
+    <!--
+      DM Sans sets the console, DM Mono every figure (neither DM Sans nor
+      Parkinsans ships tabular figures), Parkinsans the brand moments only.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&family=Parkinsans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
     <!-- Load environment variables -->
   </head>
   <body class="h-full">

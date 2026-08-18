@@ -10,22 +10,18 @@
   -->
 
   <div class="flex-70 layout-column align-center align-items-center hide-lt-sm cover">
+    <div class="cover-blobs" aria-hidden="true">
+      <span class="blob blob-1"></span>
+      <span class="blob blob-2"></span>
+      <span class="blob blob-3"></span>
+      <span class="blob blob-4"></span>
+    </div>
+
     <div class="cover-content">
-      <h1 class="mat-display-1 cover-title">{{ 'APP_NAME' | translate }}</h1>
-      <p class="mat-headline cover-description">
-        {{ 'APP_NAME' | translate }} {{ 'labels.text.is designed by the' | translate }}
-        <a href="https://mifos.org/" target="_blank" class="cover-link">{{
-          'labels.text.Mifos Initiative' | translate
-        }}</a
-        >. {{ 'labels.text.A' | translate }}
-        <a href="https://mifos.org/resources/community/" target="_blank" class="cover-link">{{
-          'labels.text.global community' | translate
-        }}</a>
-        {{ 'labels.text.elimination of poverty' | translate }}
-        <a href="https://mifos.org/take-action/volunteer/" target="_blank" class="cover-link"
-          >{{ 'labels.text.Get involved' | translate }}!</a
-        >
-      </p>
+      <img src="assets/images/awer-mark-white.png" alt="" aria-hidden="true" class="cover-mark" />
+      <h1 class="cover-title">AweraXe</h1>
+      <p class="cover-tagline">{{ 'labels.text.The banking operating system.' | translate }}</p>
+      <p class="cover-attribution">{{ 'labels.text.Powered by Apache Fineract' | translate }}</p>
     </div>
   </div>
 
@@ -48,9 +44,12 @@
       }
     </div>
 
-    <!-- Logo with Organization Name -->
-    <div class="layout-row align-center-center flex-auto">
-      <img [src]="logoPath" (error)="onLogoError()" alt="{{ 'APP_NAME' | translate }} Logo" class="img-container" />
+    <!-- Logo with Organization Name. Parkinsans appears here and on the brand
+         panel only: it is a brand voice, not a console voice. -->
+    <div class="layout-column align-center-center flex-auto login-lockup">
+      <img [src]="logoPath" (error)="onLogoError()" alt="" aria-hidden="true" class="img-container" />
+      <span class="login-wordmark">AweraXe</span>
+      <span class="login-subtitle">{{ 'labels.text.Sign in to continue' | translate }}</span>
     </div>
 
     <!-- Form Section -->
@@ -80,27 +79,6 @@
       </div>
     </div>
 
-    <div class="layout-row">
-      <!-- Contact Information/Resources (hidden on smaller screens) -->
-      <mat-list class="information-list align-items-center custom-horizontal-list hide-lt-lg">
-        <mat-list-item
-          ><button mat-button [matMenuTriggerFor]="resourcesMenu">
-            {{ 'labels.links.Resources' | translate }}
-          </button></mat-list-item
-        >
-        <mat-list-item
-          ><button mat-button [matMenuTriggerFor]="communityMenu">
-            {{ 'labels.links.Community' | translate }}
-          </button></mat-list-item
-        >
-        <mat-list-item
-          ><button mat-button [matMenuTriggerFor]="contributeMenu">
-            {{ 'labels.links.Contribute' | translate }}
-          </button></mat-list-item
-        >
-      </mat-list>
-    </div>
-
     <!-- Footer -->
     <mifosx-footer [styleClass]="'m-t-90'"></mifosx-footer>
 
@@ -109,44 +87,3 @@
     </div>
   </div>
 </div>
-
-<!-- Contact Information/Resources Menus -->
-<mat-menu #resourcesMenu="matMenu">
-  <a href="https://mifosforge.jira.com/wiki/spaces/docs/pages/52035622/User+Manual" target="_blank" mat-menu-item>{{
-    'labels.links.User Manual' | translate
-  }}</a>
-  <a
-    href="https://cwiki.apache.org/confluence/display/FINERACT/Apache+Fineract+1.0+Functional+Specifications"
-    target="_blank"
-    mat-menu-item
-    >{{ 'labels.links.Functional Specifications' | translate }}</a
-  >
-  <a href="https://cwiki.apache.org/confluence/display/FINERACT/Contributor%27s+Zone" target="_blank" mat-menu-item>{{
-    'labels.links.Developer Zone' | translate
-  }}</a>
-</mat-menu>
-
-<mat-menu #communityMenu="matMenu">
-  <a href="https://groups.google.com/forum/#!forum/mifosusers" target="_blank" mat-menu-item>{{
-    'labels.links.User Group' | translate
-  }}</a>
-  <a href="https://groups.google.com/forum/#!forum/mifosdeveloper" target="_blank" mat-menu-item>{{
-    'labels.links.Developer Group' | translate
-  }}</a>
-  <a href="https://mifos.org/resources/community/communications/#mifos-irc" target="_blank" mat-menu-item>{{
-    'labels.links.IRC' | translate
-  }}</a>
-</mat-menu>
-
-<mat-menu #contributeMenu="matMenu">
-  <a
-    href="https://mifosforge.jira.com/wiki/spaces/MDZ/pages/92012624/Key+Design+Principles"
-    target="_blank"
-    mat-menu-item
-    >{{ 'labels.links.Key Design Principles' | translate }}</a
-  >
-  <a href="https://sourceforge.net/projects/mifos/" target="_blank" mat-menu-item>{{
-    'labels.links.Working with Code' | translate
-  }}</a>
-  <a href="https://mifos.org/donate/" target="_blank" mat-menu-item>{{ 'labels.links.Donate' | translate }}</a>
-</mat-menu>

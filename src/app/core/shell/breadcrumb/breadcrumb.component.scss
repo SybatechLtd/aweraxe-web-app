@@ -1,50 +1,54 @@
-@use 'assets/styles/helper';
-@use 'assets/styles/colours' as *;
+/* Page head — board 3, "Page Head": 18/24/16/24 padding, a hairline under it,
+   and no fill of its own so the mica shows through behind the title. */
 
-.breadcrumb-wrapper {
-  margin: 0 auto;
-  max-width: 84rem;
-  width: 90%;
-  word-wrap: break-word;
+:host {
+  display: block;
+  flex: 0 0 auto;
+}
 
-  .breadcrumb {
-    list-style: none;
-    padding: 0;
-    margin: 1.5rem 0;
-    line-height: 40px;
+.awer-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 24px 16px;
+  border-bottom: var(--hairline) solid var(--stroke);
+}
 
-    .breadcrumb-title {
-      font-size: 1.25rem;
-      font-weight: 400;
-    }
+.awer-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
 
-    .separator::before {
-      content: '';
-      border: 1.5px solid $mid-grey;
-      margin: 0 0.6rem;
-      font-size: 1.25rem;
-      font-weight: 400;
-    }
+  lucide-icon {
+    display: block;
+    flex: 0 0 auto;
+    color: var(--muted);
+  }
 
-    .breadcrumb-label {
-      display: inline;
-      font-size: 1rem;
+  a {
+    color: var(--muted);
+    text-decoration: none;
 
-      .breadcrumb-link {
-        a {
-          text-decoration: none;
-          color: $status-approved;
-
-          &:hover {
-            text-decoration: underline;
-          }
-        }
-
-        &::after {
-          content: '/';
-          margin: 0 0.4rem;
-        }
-      }
+    &:hover {
+      color: var(--brand-100);
+      text-decoration: underline;
     }
   }
+}
+
+.awer-crumb-current {
+  color: var(--body);
+}
+
+.awer-page-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  letter-spacing: -0.2px;
 }

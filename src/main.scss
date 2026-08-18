@@ -4,6 +4,10 @@
 @use 'theme/pink-bluegrey' as *;
 @use 'theme/deeppurple-amber' as *;
 @use 'theme/purple-green.scss' as *;
+
+// AweraXe console surface language. Must follow the Material theme so it can
+// override the generated component styles.
+@use 'theme/console';
 @use 'assets/styles/helper';
 @use 'lightgallery/scss/lightgallery' as *;
 @use 'lightgallery/scss/lg-thumbnail' as *;

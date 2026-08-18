@@ -52,7 +52,16 @@ export const environment = {
 
   displayBackEndInfo: loadedEnv['displayBackEndInfo'] || 'true',
   displayTenantSelector: loadedEnv['displayTenantSelector'] || 'true',
-  tenantLogoUrl: loadedEnv['tenantLogoUrl'] || 'assets/images/mifos_lg-logo.png',
+  tenantLogoUrl: loadedEnv['tenantLogoUrl'] || 'assets/images/awer-mark.png',
+  // Optional per-tenant brand ramp. Empty means the AweraXe ramp declared in
+  // src/theme/_tokens.scss stands. Applied at runtime -- no rebuild needed.
+  // Product documentation opened by the Help menu. Point this at the AweraXe
+  // docs once they exist; the Fineract platform docs are the default because
+  // they describe the engine and carry no third-party product branding.
+  helpUrl: loadedEnv['helpUrl'] || 'https://fineract.apache.org/docs/current/',
+  brandPrimary: loadedEnv['brandPrimary'] || '',
+  brandPrimaryLight: loadedEnv['brandPrimaryLight'] || '',
+  brandPrimaryDark: loadedEnv['brandPrimaryDark'] || '',
   // Time in seconds, default 60 seconds
   waitTimeForNotifications: loadedEnv['waitTimeForNotifications'] || 60,
   // Time in seconds, default 30 seconds

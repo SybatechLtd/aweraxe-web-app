@@ -30,7 +30,7 @@ import { EditUserComponent as EditUserZitadelComponent } from '../zitadel/users/
 /** Environment */
 import { environment } from '../../environments/environment';
 
-/** Users Routes for Mifos */
+/** Users Routes for AweraXe */
 const mifosRoutes: Routes = [
   {
     path: '',

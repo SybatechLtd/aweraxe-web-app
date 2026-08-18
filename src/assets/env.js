@@ -14,6 +14,14 @@
 
   window['env']['tenantLogoUrl'] = '';
 
+  // Product documentation opened by the Help menu.
+  window['env']['helpUrl'] = '';
+
+  // Optional per-tenant brand ramp. Leave unset for the AweraXe ramp.
+  window['env']['brandPrimary'] = '';
+  window['env']['brandPrimaryLight'] = '';
+  window['env']['brandPrimaryDark'] = '';
+
   // Language Environment variables
   window["env"]["defaultLanguage"] = '';
   window["env"]["supportedLanguages"] = '';

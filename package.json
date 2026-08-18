@@ -1,10 +1,10 @@
 {
-  "name": "mifosx-web-app",
+  "name": "aweraxe-console",
   "version": "1.0.0",
-  "description": "MifosX Web App is the default web application built on top of the Fineract platform for the Mifos user community leveraging the popular Angular framework.",
+  "description": "AweraXe Console — the banking operating system, built on the Apache Fineract platform.",
   "keywords": [
-    "mifos",
-    "openmf",
+    "aweraxe",
+    "banking",
     "fineract",
     "angular"
   ],
@@ -61,6 +61,7 @@
     "jspdf-autotable": "^5.0.2",
     "lightgallery": "^2.9.0",
     "lodash": "4.17.21",
+    "lucide-angular": "^1.0.0",
     "moment": "^2.29.4",
     "ngx-mat-select-search": "^8.0.2",
     "rxjs": "^7.8.2",

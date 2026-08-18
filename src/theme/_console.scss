@@ -1,0 +1,622 @@
+/* ==========================================================================
+   AweraXe Console — surface language
+
+   Office's command model in a browser: a solid brand masthead, a navigation
+   pane, an inset content sheet floating on a tinted ambient, and a status bar.
+   Square corners, hairline strokes, no resting elevation, generous targets.
+
+   Colour, geometry and scale all resolve through the tokens in _tokens.scss,
+   so nothing here hard-codes a brand value.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Canvas — a real tinted field, not a whisper.
+
+   Backdrop blur is only visible over colour and edge detail; blur over a flat
+   fill looks identical to a flat fill. The mica mesh is what gives the
+   floating chrome something to actually frost.
+   -------------------------------------------------------------------------- */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image: var(--mica);
+  background-attachment: fixed;
+}
+
+/* Figures never set in DM Sans: it has no tabular-figure feature and draws "1"
+   44% narrower than "0", so ledger columns jitter. DM Mono is uniform. */
+.awer-numeric,
+.awer-amount,
+.awer-id {
+  font: var(--text-numeric);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.awer-amount {
+  display: block;
+  text-align: right;
+}
+
+.awer-overline {
+  font: var(--text-overline);
+  letter-spacing: var(--overline-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Lucide draws an inline <svg> inside its own element. Giving that element a
+   block box keeps every icon off the text baseline, and claims the slot
+   Material sizes for <mat-icon> in its flyouts. */
+lucide-icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.mat-mdc-menu-item lucide-icon {
+  margin-right: 12px;
+  color: var(--body);
+}
+
+/* --------------------------------------------------------------------------
+   2. Masthead — the brand bar. 56px, full-bleed, three blocks: the lockup,
+   one global search field, and the operator's own controls. Destinations are
+   the pane's job and commands are the ribbon's, so nothing navigational is
+   duplicated here.
+   -------------------------------------------------------------------------- */
+
+#mifosx-toolbar.mat-toolbar {
+  z-index: 100;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+  height: var(--h-masthead);
+  min-height: var(--h-masthead);
+  padding: 0 20px;
+  overflow: hidden;
+  font: var(--text-body);
+  color: #fff;
+  background: var(--masthead);
+  border-bottom: var(--hairline) solid var(--brand-140);
+  box-shadow: none;
+
+  .mat-mdc-icon-button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: #fff;
+    border-radius: var(--radius-control);
+
+    &:hover {
+      background: rgb(255 255 255 / 14%);
+    }
+  }
+
+  lucide-icon {
+    display: block;
+  }
+
+  .awer-brand {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 11px;
+    align-items: center;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+
+    /* The mark is never set below 20px: below that its ribbon strokes merge
+       and it reads as a blob. */
+    img {
+      display: block;
+      width: 28px;
+      height: 28px;
+    }
+
+    .awer-brand-name {
+      font-family: var(--font-body);
+      font-size: 15.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+  }
+
+  /* The handset control only exists while the pane is an overlay. Material's
+     icon button sets its own display, so this has to beat it rather than sit
+     alongside it. */
+  .awer-masthead-nav.mat-mdc-icon-button {
+    display: none;
+  }
+
+  @media (width <= 960px) {
+    .awer-masthead-nav.mat-mdc-icon-button {
+      display: inline-flex;
+    }
+
+    .awer-masthead-search {
+      max-width: none;
+    }
+
+    .awer-brand-name,
+    .awer-tenant,
+    .awer-account-name {
+      display: none;
+    }
+  }
+
+  .awer-masthead-search {
+    flex: 1 1 auto;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .awer-masthead-right {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 10px;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .awer-masthead-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .awer-tenant {
+    font: var(--text-numeric);
+    color: rgb(255 255 255 / 72%);
+    white-space: nowrap;
+  }
+
+  /* Account chip: initials in a square, the name, and the flyout affordance. */
+  .awer-account {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 9px;
+    align-items: center;
+    height: 38px;
+    padding: 0 10px 0 6px;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #fff;
+    cursor: pointer;
+    background: rgb(255 255 255 / 20%);
+    border: 0;
+    border-radius: 3px;
+
+    &:hover {
+      background: rgb(255 255 255 / 30%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: -2px;
+    }
+
+    lucide-icon {
+      color: rgb(255 255 255 / 77%);
+    }
+  }
+
+  .awer-account-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--brand-100);
+    background: #fff;
+    border-radius: 3px;
+  }
+
+  .awer-account-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* The language flyout is a panel, not a bar control, so it keeps the ordinary
+   form-field treatment. */
+.awer-language-flyout {
+  padding: 8px 12px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Navigation pane — one navigation system, 256px, 44px items. The pane's
+   own layout lives in sidenav.component.scss; what stays here is the Material
+   plumbing it sits inside.
+
+   Material paints the sidenav container white and its content #fafafa, which
+   would cover the mica entirely. Both go transparent so the ambient shows and
+   the content sheet reads as floating on it -- without that, the frosted
+   chrome has nothing to frost and the glass disappears.
+   -------------------------------------------------------------------------- */
+
+/* Four bands: masthead, ribbon, working area, and the status bar inside it. */
+.awer-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#mifosx-shell-container {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  --mat-sidenav-container-background-color: transparent;
+  --mat-sidenav-content-background-color: transparent;
+
+  background: transparent;
+
+  /* Widths and heights are settled in shell.component.scss, which outranks
+     this sheet. What stays here is the pane's material. */
+  .sidebar-panel {
+    background: var(--acrylic-pane);
+    border-right: var(--hairline) solid var(--stroke-strong);
+    backdrop-filter: blur(var(--blur-pane));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Working column — page head on the ambient, content sheet under it, status
+   bar at the foot. The head is deliberately outside the sheet: the sheet is
+   the record, the head is where you are.
+   -------------------------------------------------------------------------- */
+
+.awer-main.mat-sidenav-content,
+.awer-main.mat-drawer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 0 var(--sheet-inset) var(--sheet-inset);
+  overflow: hidden;
+  background: transparent;
+}
+
+mifosx-content {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+  background: var(--surface);
+  border: var(--hairline) solid var(--glass-rim);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+
+#push {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Status bar — server, tenant, build, business date. Operator facts belong
+   in Office's status bar, not scattered through the page body. It is inset
+   inside the working column rather than full-bleed, so the pane stays a
+   full-height surface.
+   -------------------------------------------------------------------------- */
+
+.awer-status-bar {
+  z-index: 90;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 18px;
+  align-items: center;
+  height: var(--h-status-bar);
+  padding: 0 24px;
+  overflow-x: auto;
+  font-size: 12px;
+  color: var(--body);
+  white-space: nowrap;
+  background: var(--acrylic-bar);
+  border: var(--hairline) solid var(--glass-rim);
+  border-radius: var(--radius-sheet);
+  backdrop-filter: blur(var(--blur-bar));
+
+  .awer-status-item {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .awer-status-label {
+    font: var(--text-overline);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: var(--overline-tracking);
+  }
+
+  .awer-status-value {
+    font: var(--text-numeric);
+    color: var(--ink);
+  }
+
+  .awer-status-spacer {
+    flex: 1 1 auto;
+  }
+
+  .awer-status-sig {
+    font-size: 11px;
+    color: var(--muted);
+  }
+}
+
+mifosx-footer {
+  display: block;
+  flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   6. Controls — 40px, 2px radius, hairline stroke. The Office language uses
+   stroke, not shadow, so resting controls carry no elevation.
+   -------------------------------------------------------------------------- */
+
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-outlined-button,
+.mat-mdc-button {
+  height: var(--h-control);
+  border-radius: var(--radius-control) !important;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.mat-mdc-raised-button:not(:disabled) {
+  box-shadow: none !important;
+
+  &:hover {
+    box-shadow: none !important;
+  }
+}
+
+.mat-mdc-outlined-button:not(:disabled) {
+  border-color: var(--stroke-control);
+}
+
+/* Form fields state plainly where they begin and end: opaque white with a
+   border that clears WCAG 1.4.11 (3.01:1), never a grey wash. Material's
+   filled appearance ships a grey container, so the token is overridden. */
+.mat-mdc-form-field {
+  --mat-form-field-filled-container-color: var(--surface);
+  --mat-form-field-filled-disabled-container-color: var(--surface-alt);
+  --mat-form-field-filled-container-shape: var(--radius-control);
+  --mat-form-field-outlined-outline-color: var(--stroke-control);
+
+  .mat-mdc-text-field-wrapper {
+    background: var(--surface);
+    border: var(--hairline) solid var(--stroke-control);
+    border-radius: var(--radius-control);
+  }
+
+  &.mat-focused .mat-mdc-text-field-wrapper {
+    border-color: var(--brand-100);
+    box-shadow: inset 0 0 0 1px var(--brand-100);
+  }
+}
+
+.mat-mdc-form-field-focus-overlay {
+  border-radius: var(--radius-control);
+  background-color: transparent;
+}
+
+/* The filled variant draws its own underline; the border above replaces it. */
+.mat-mdc-form-field .mdc-line-ripple::before,
+.mat-mdc-form-field .mdc-line-ripple::after {
+  display: none;
+}
+
+/* Controls sitting on the brand bar are chrome, not content: the opaque white
+   form-field treatment above would otherwise punch a white box through it.
+   Declared after that rule so the cascade runs low-to-high specificity. */
+#mifosx-toolbar {
+  .mat-mdc-form-field {
+    --mat-form-field-filled-container-color: transparent;
+    --mat-form-field-filled-input-text-color: #fff;
+    --mat-form-field-filled-label-text-color: #{'rgb(255 255 255 / 78%)'};
+    --mat-form-field-filled-input-text-placeholder-color: #{'rgb(255 255 255 / 70%)'};
+    --mat-form-field-enabled-select-arrow-color: #{'rgb(255 255 255 / 78%)'};
+  }
+
+  .mat-mdc-text-field-wrapper {
+    background: transparent;
+    border-color: #{'rgb(255 255 255 / 32%)'};
+  }
+
+  .mat-focused .mat-mdc-text-field-wrapper {
+    border-color: var(--glass-rim);
+    box-shadow: none;
+  }
+
+  .mat-mdc-select-value,
+  .mat-mdc-select-arrow {
+    color: #fff;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Data grids — opaque, 50px rows, 46px header. Never translucent: the sheet
+   they sit on is what carries the material.
+   -------------------------------------------------------------------------- */
+
+.mat-mdc-table {
+  background: var(--surface);
+  font: var(--text-body);
+
+  .mat-mdc-header-row {
+    height: var(--h-grid-header);
+    background: var(--surface-alt);
+  }
+
+  .mat-mdc-header-cell {
+    font: var(--text-overline);
+    letter-spacing: var(--overline-tracking);
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: var(--hairline) solid var(--stroke);
+  }
+
+  .mat-mdc-row {
+    height: var(--h-grid-row);
+
+    &:hover {
+      background: var(--brand-10);
+    }
+  }
+
+  .mat-mdc-cell {
+    color: var(--ink);
+    border-bottom: var(--hairline) solid var(--stroke);
+  }
+
+  /* A selected row promotes its meta text from muted to body so the tint
+     never costs contrast. */
+  .mat-mdc-row.selected,
+  tr.select-row.selected {
+    background: var(--select-row);
+    box-shadow: inset var(--select-edge) 0 0 0 var(--brand-100);
+
+    .awer-id,
+    .mat-mdc-cell {
+      color: var(--body);
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Transient surfaces — the only place the frost genuinely reads, because
+   these overlap real rows. So they get the most translucency.
+   -------------------------------------------------------------------------- */
+
+.mat-mdc-menu-panel,
+.mat-mdc-autocomplete-panel,
+.mat-mdc-select-panel {
+  background: var(--acrylic-flyout) !important;
+  backdrop-filter: blur(var(--blur-flyout));
+  border: var(--hairline) solid var(--stroke);
+  border-radius: var(--radius-control) !important;
+  box-shadow: var(--shadow-flyout) !important;
+}
+
+.mat-mdc-menu-item {
+  min-height: var(--h-control);
+  font-size: 14px;
+  color: var(--ink);
+
+  &:hover {
+    background: var(--brand-20);
+  }
+}
+
+.mat-mdc-dialog-surface {
+  background: var(--acrylic-flyout);
+  backdrop-filter: blur(var(--blur-flyout));
+  border: var(--hairline) solid var(--stroke);
+  border-radius: var(--radius-sheet) !important;
+  box-shadow: var(--shadow-flyout) !important;
+}
+
+.mat-mdc-card {
+  background: var(--surface);
+  border: var(--hairline) solid var(--stroke);
+  border-radius: var(--radius-card) !important;
+  box-shadow: none !important;
+}
+
+.mat-mdc-tab-header {
+  border-bottom: var(--hairline) solid var(--stroke);
+}
+
+.mat-mdc-tab .mdc-tab__text-label {
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+/* --------------------------------------------------------------------------
+   9. Status colour — meaning only, never decoration. Every value clears 4.5:1
+   on --surface-alt, the darkest surface any of them lands on.
+   -------------------------------------------------------------------------- */
+
+.awer-status {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.awer-status--active {
+  color: var(--success);
+  background: var(--success-wash);
+}
+
+.awer-status--pending {
+  color: var(--warn);
+  background: var(--warn-wash);
+}
+
+.awer-status--danger {
+  color: var(--danger);
+  background: var(--danger-wash);
+}
+
+.awer-status--info {
+  color: var(--info);
+  background: var(--info-wash);
+}
+
+.awer-status--accent {
+  color: var(--accent);
+  background: var(--accent-wash);
+}
+
+/* --------------------------------------------------------------------------
+   10. Figures — every number in the console is set in DM Mono.
+
+   DM Sans has no tabular-figure feature and draws "1" at 342 units against
+   "0" at 606, so two nine-digit account numbers render at different lengths
+   and a column of balances cannot be scanned for magnitude. DM Mono is
+   uniform at 600 across all ten digits. The prose stays DM Sans.
+
+   Known gap, deliberately left alone: the cedi sign U+20B5 is absent from all
+   three families as Google Fonts serves them, so it falls back per-glyph to a
+   system font mid-amount. Fixing that is a font question -- a face with cedi
+   coverage, or a unicode-range fallback for U+20B5 -- not a reason to change
+   what the amount says.
+   -------------------------------------------------------------------------- */
+
+.r-amount,
+mifosx-external-identifier,
+mifosx-account-number,
+.mat-mdc-table .r-amount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
+/* Column headers stay in the UI face; only the data is mono. */
+.mat-mdc-table .mat-mdc-header-cell.r-amount {
+  font-family: var(--font-body);
+  font-size: 11px;
+}

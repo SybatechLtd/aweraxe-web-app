@@ -1,47 +1,83 @@
+/* ==========================================================================
+   AweraXe Console — Angular Material palettes
+
+   The brand hue is read through --brand-primary-100 / 500 / 700 (declared in
+   _tokens.scss) with literal fallbacks. Sass passes var() straight through
+   into the generated --mat-* tokens, so re-pointing those three custom
+   properties rebrands every Material component at runtime, with no rebuild.
+
+   The lime accent from Mifos X has no role in the AweraXe system and is
+   retired: accent now resolves to the brand hue, and status is carried by
+   the semantic tokens instead of by decoration.
+   ========================================================================== */
+
+$brand-100: var(--brand-primary-100, #5b95da);
+$brand-500: var(--brand-primary-500, #1557b0);
+$brand-700: var(--brand-primary-700, #0e3b72);
+
+$danger-100: var(--danger-100, #f0b7bb);
+$danger-500: var(--danger, #cf3641);
+$danger-700: var(--danger-700, #a5222c);
+
 /* ############ Light mode palettes ################ */
 
 $primary-palette: (
-  100: #5ba2ec,
-  500: #1074b9,
-  700: #004989,
+  100: $brand-100,
+  500: $brand-500,
+  700: $brand-700,
   contrast: (
-    100: rgb(0 0 0 / 87%),
+    100: #1a1a18,
     500: white,
     700: white
   )
 );
 
+/* Accent is deliberately the brand hue: one colour of intent, status handled
+   by the semantic tokens. Retiring #b4d575 is the point, not an oversight. */
 $accent-palette: (
-  100: #e7ffa5,
-  500: #b4d575,
-  700: #83a447,
+  100: $brand-100,
+  500: $brand-500,
+  700: $brand-700,
   contrast: (
-    100: rgb(0 0 0 / 87%),
-    500: rgb(0 0 0 / 87%),
-    700: rgb(0 0 0 / 87%)
+    100: #1a1a18,
+    500: white,
+    700: white
+  )
+);
+
+$warn-palette: (
+  100: $danger-100,
+  500: $danger-500,
+  700: $danger-700,
+  contrast: (
+    100: #1a1a18,
+    500: white,
+    700: white
   )
 );
 
 /* ############ Dark mode palettes ################ */
 
 $dark-primary-palette: (
-  100: #5ba2ec,
-  500: #1074b9,
-  700: #004989,
-  contrast: (
-    100: white,
-    500: rgb(255 255 255 / 87%),
-    700: rgb(255 255 255 / 87%)
-  )
-);
-
-$dark-accent-palette: (
-  100: #e7ffa5,
-  500: #b4d575,
-  700: #83a447,
+  100: $brand-100,
+  500: $brand-500,
+  700: $brand-700,
   contrast: (
     100: white,
     500: white,
     700: white
   )
 );
+
+$dark-accent-palette: (
+  100: $brand-100,
+  500: $brand-500,
+  700: $brand-700,
+  contrast: (
+    100: white,
+    500: white,
+    700: white
+  )
+);
+
+$dark-warn-palette: $warn-palette;

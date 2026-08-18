@@ -11,7 +11,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { MatBadge } from '@angular/material/badge';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { LucideAngularModule } from 'lucide-angular';
 import { MatIcon } from '@angular/material/icon';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -29,7 +29,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatTooltip,
     MatMenuTrigger,
     MatBadge,
-    FaIconComponent,
+    LucideAngularModule,
     MatMenu,
     MatIcon,
     MatMenuItem

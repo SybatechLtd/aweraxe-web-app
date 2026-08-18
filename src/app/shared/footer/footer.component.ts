@@ -38,8 +38,10 @@ export class FooterComponent implements OnInit, OnDestroy {
   private versionService = inject(VersionService);
 
   @Input() styleClass: string = '';
+  /** 'status-bar' renders the console status bar; 'panel' the sign-in block. */
+  @Input() variant: 'status-bar' | 'panel' = 'panel';
 
-  /** Mifos X version. */
+  /** AweraXe Console version. */
   versions: any = {
     mifos: environment.version,
     fineract: {
@@ -47,7 +49,7 @@ export class FooterComponent implements OnInit, OnDestroy {
       hash: ''
     }
   };
-  /** Mifos X hash */
+  /** AweraXe Console build hash */
   hash: string = environment.hash;
   server = '';
   /** Business Date */

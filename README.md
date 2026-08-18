@@ -1,8 +1,8 @@
-# Mifos X Web App ![build](https://github.com/openMF/web-app/actions/workflows/build.yml/badge.svg)
+# AweraXe Console ![build](https://github.com/openMF/web-app/actions/workflows/build.yml/badge.svg)
 
 ## Overview
 
-Mifos X Web App is a modern single-page application (SPA) built on top of the Mifos X platform for financial inclusion. It serves as the default web interface for the Mifos user community.
+AweraXe Console is the AweraXe banking operating system's web client: a single-page application built on top of the Apache Fineract platform. It is a rebrand of the Mifos X web app (openMF/web-app), and tracks that project upstream.
 
 **Technologies Used:**
 

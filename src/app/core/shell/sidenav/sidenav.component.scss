@@ -1,182 +1,259 @@
-.sidebar-full,
-.sidebar-compact {
-  .navigation-panel {
-    width: 100%;
-    height: 100%;
-    padding-top: 20%;
-    overflow-x: hidden;
+/* Navigation pane — measurements from board 3 of designs/rebrand.pen.
+
+   256px wide, 44px rows, a 4px brand indicator on the active row, and the
+   operator's identity pinned to the foot. Collapsed it becomes a 56px rail:
+   icons only, centred, labels gone rather than clipped. */
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.awer-nav {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+}
+
+/* -- Pane header ---------------------------------------------------------- */
+
+.awer-nav-header {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+  height: var(--h-ribbon-tabs);
+  padding: 0 16px;
+  background: var(--surface-alt);
+  border-bottom: var(--hairline) solid var(--stroke-strong);
+}
+
+.awer-nav-header-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  white-space: nowrap;
+}
+
+.awer-nav-header-spacer {
+  flex: 1 1 auto;
+}
+
+.awer-nav-collapse {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+
+  &:hover {
+    color: var(--brand-100);
+    background: var(--brand-20);
   }
 
-  img {
-    max-width: 100%;
-  }
-
-  .app-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    max-width: 15rem;
-    z-index: 9999;
-    cursor: pointer;
-
-    .app-logo {
-      width: auto;
-      height: 42px;
-      margin-right: 8px;
-    }
-
-    .app-logo-text {
-      width: auto;
-      height: auto;
-      font-size: 2rem;
-      font-weight: normal;
-    }
-  }
-
-  .app-user {
-    text-align: center;
-    width: 100%;
-    padding: 1rem 0 0.4rem;
-
-    .app-user-photo {
-      width: 72px;
-      margin: 0 auto 8px;
-      height: 72px;
-      /* stylelint-disable-next-line color-function-notation */
-      border: 1px solid hsla(210deg, 8%, 51%, 13%);
-      padding: 4px;
-      border-radius: 50%;
-    }
-
-    img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-    }
-
-    .app-user-name {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 300;
-      margin-left: -2px;
-    }
-
-    .app-user-controls {
-      .mat-icon-button {
-        .xs-button {
-          height: 20px;
-          width: 20px;
-          line-height: 20px;
-          margin: 5px;
-        }
-      }
-
-      .text-muted {
-        color: rgba(0 0 0 / 54%);
-      }
-    }
-  }
-
-  .nav-item-sep {
-    span {
-      padding: 16px 0 0 16px;
-      display: block;
-      font-size: 12px;
-    }
-  }
-
-  .app-sidenav {
-    .icon-menu {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-evenly;
-
-      .mat-divider {
-        margin: 0 -24px;
-      }
-
-      .icon-menu-title {
-        padding-left: 0;
-        margin-left: -8px;
-      }
-
-      .icon-menu-item {
-        display: inline-block;
-
-        button {
-          min-width: auto;
-          margin: 4px;
-        }
-      }
-    }
-
-    .nav-item-sep {
-      padding: 0;
-      margin: 1rem 0;
-    }
-
-    .mat-nav-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-
-      .mat-list-item {
-        .mat-list-icon {
-          height: 30px;
-          font-size: 22px;
-        }
-      }
-    }
+  &:focus-visible {
+    outline: 2px solid var(--brand-100);
+    outline-offset: -2px;
   }
 }
 
-.sidebar-compact {
-  .app-brand {
-    .app-logo {
-      margin: auto;
-    }
+/* -- Rows ----------------------------------------------------------------- */
 
-    .app-logo-text {
-      display: none;
-    }
+.awer-nav-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.awer-nav-item {
+  box-sizing: border-box;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  height: var(--h-nav-item);
+  padding-right: 16px;
+  font-size: 14.5px;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  border-top: var(--hairline) solid transparent;
+  border-bottom: var(--hairline) solid transparent;
+
+  lucide-icon {
+    display: block;
+    flex: 0 0 auto;
+    color: var(--body);
   }
 
-  .app-user {
+  &:hover {
+    background: var(--brand-20);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-100);
+    outline-offset: -2px;
+  }
+}
+
+/* The indicator is always in the layout so rows do not shift by 4px when
+   selection moves; only its height changes. */
+.awer-nav-indicator {
+  flex: 0 0 auto;
+  width: var(--select-edge);
+  height: 22px;
+  margin-right: 13px;
+  background: transparent;
+}
+
+.awer-nav-item--active {
+  font-weight: 500;
+  color: var(--brand-100);
+  background: var(--select-nav);
+  border-top-color: var(--glass-rim);
+  border-bottom-color: var(--glass-rim);
+
+  lucide-icon {
+    color: var(--brand-100);
+  }
+
+  .awer-nav-indicator {
+    background: var(--brand-100);
+  }
+}
+
+.awer-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.awer-nav-rule {
+  height: var(--hairline);
+  margin: 6px 0;
+  background: var(--stroke);
+  border: 0;
+}
+
+.awer-nav-section-title {
+  display: block;
+  padding: 0 16px 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+}
+
+.awer-nav-spacer {
+  flex: 1 1 auto;
+}
+
+/* -- Identity ------------------------------------------------------------- */
+
+.awer-nav-user {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 12px;
+  align-items: center;
+  height: 68px;
+  padding: 0 16px;
+  text-decoration: none;
+  border-top: var(--hairline) solid var(--stroke);
+
+  lucide-icon {
+    flex: 0 0 auto;
+    color: var(--muted);
+  }
+
+  &:hover {
+    background: var(--brand-20);
+  }
+}
+
+.awer-nav-user-avatar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #fff;
+  background: var(--brand-100);
+  border-radius: var(--radius-control);
+}
+
+.awer-nav-user-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.awer-nav-user-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.awer-nav-user-org {
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -- Collapsed rail ------------------------------------------------------- */
+
+.awer-nav--compact {
+  .awer-nav-header {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .awer-nav-header-title,
+  .awer-nav-header-spacer,
+  .awer-nav-label,
+  .awer-nav-section-title,
+  .awer-nav-user-text,
+  .awer-nav-user lucide-icon {
     display: none;
   }
 
-  .app-sidenav {
-    .nav-item-sep {
-      span {
-        display: none;
-      }
-    }
-
-    .icon-menu {
-      padding: 8px 0 0;
-      width: 4rem;
-
-      .nav-item-sep {
-        display: none;
-      }
-
-      span {
-        display: none;
-      }
-    }
-  }
-}
-
-.sidebar-full {
-  .navigation-panel {
-    padding-top: 5%;
+  /* The indicator keeps its colour but not its 4px + 13px of lead-in, so the
+     icon lands on the centre line of a 56px rail. */
+  .awer-nav-item {
+    position: relative;
+    gap: 0;
+    justify-content: center;
+    padding-right: 0;
   }
 
-  .app-sidenav {
-    .icon-menu {
-      flex-direction: row;
-    }
+  .awer-nav-indicator {
+    position: absolute;
+    left: 0;
+    margin-right: 0;
+  }
+
+  .awer-nav-user {
+    justify-content: center;
+    padding: 0;
   }
 }
