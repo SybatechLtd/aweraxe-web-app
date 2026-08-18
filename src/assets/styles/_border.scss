@@ -1,8 +1,13 @@
-body {
-  table {
-    border: 1px solid rgba($color: #000, $alpha: 12%);
-  }
-}
+/* Every table in the app used to be drawn as a 1px box:
+
+     body table { border: 1px solid rgba(#000, 12%) }
+
+   That is a frame around a frame. The console's grid language in section 7
+   of theme/_console.scss draws rules between rows and lets the sheet the
+   grid sits in provide the edge, which is how board 3 draws it -- and this
+   rule, at (0,0,2), reached the plain summary tables the theme has no
+   selector for as well as every mat-table. The utility classes below are
+   unchanged. */
 
 .no-border {
   border: none;

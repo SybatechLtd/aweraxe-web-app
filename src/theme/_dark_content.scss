@@ -73,15 +73,17 @@
         cursor: pointer;
       }
 
+      /* Dark theme keeps parity with the light one: the record header is
+         the record, not a brand slab. See theme/_content.scss. */
       .header {
-        background-color: mat.m2-get-color-from-palette($primary, 500);
-        padding: 1%;
+        padding: 4px 24px 0;
+        background-color: transparent;
       }
 
       .header-title-group {
         .account-card-title {
+          width: 100%;
           color: white;
-          width: 90%;
         }
 
         p {
@@ -108,7 +110,7 @@
         }
 
         .signature {
-          background-color: mat.m2-get-color-from-palette($primary, 500);
+          background-color: transparent;
         }
       }
 
@@ -123,7 +125,7 @@
       }
 
       .navigation-tabs {
-        background-color: #303135;
+        background-color: transparent;
         color: white;
         overflow: auto;
       }

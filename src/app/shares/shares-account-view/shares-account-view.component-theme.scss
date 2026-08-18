@@ -1,18 +1,22 @@
 @use '@angular/material' as mat;
 @use 'sass:map';
 
+/* The header used to be painted in the primary colour here. The console
+   gives every record view its identity band in theme/_content.scss, where
+   the brand stays in the masthead rather than being restated behind the
+   record's own facts. */
 @mixin shares-account-view-component-theme($theme) {
   $primary: map.get($theme, primary);
 
   mifosx-shares-account-view {
     .shares-account-card {
       .header {
-        background-color: mat.m2-get-color-from-palette($primary, 500);
+        background-color: transparent;
       }
 
       .table-headers {
-        background-color: mat.m2-get-color-from-palette($primary, 500);
-        color: mat.m2-get-contrast-color-from-palette($primary, 500);
+        background-color: var(--surface-alt);
+        color: var(--ink);
       }
     }
   }

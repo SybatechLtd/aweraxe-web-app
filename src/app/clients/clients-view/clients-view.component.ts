@@ -15,16 +15,8 @@ import { CaptureImageDialogComponent } from './custom-dialogs/capture-image-dial
 
 /** Custom Services */
 import { ClientsService } from '../clients.service';
-import {
-  MatCard,
-  MatCardHeader,
-  MatCardTitleGroup,
-  MatCardMdImage,
-  MatCardTitle,
-  MatCardSubtitle,
-  MatCardContent
-} from '@angular/material/card';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatCard, MatCardHeader, MatCardTitleGroup, MatCardContent } from '@angular/material/card';
+import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NgClass } from '@angular/common';
 import { EntityNameComponent } from '../../shared/entity-name/entity-name.component';
@@ -36,6 +28,7 @@ import { ExternalIdentifierComponent } from '../../shared/external-identifier/ex
 import { MatTabNav, MatTabLink, MatTabNavPanel } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
+import { LucideAngularModule } from 'lucide-angular';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -46,16 +39,13 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     ...STANDALONE_SHARED_IMPORTS,
     MatCardHeader,
     MatCardTitleGroup,
-    MatCardMdImage,
     MatTooltip,
-    MatCardTitle,
     NgClass,
     EntityNameComponent,
     MatIconButton,
     MatMenuTrigger,
     MatIcon,
     FaIconComponent,
-    MatCardSubtitle,
     AccountNumberComponent,
     ExternalIdentifierComponent,
     MatMenu,
@@ -66,7 +56,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatTabNavPanel,
     RouterOutlet,
     StatusLookupPipe,
-    DateFormatPipe
+    DateFormatPipe,
+    LucideAngularModule
   ]
 })
 export class ClientsViewComponent implements OnInit {
@@ -105,6 +96,23 @@ export class ClientsViewComponent implements OnInit {
         this.clientImage = null;
       }
     });
+  }
+
+  /**
+   * The avatar falls back to initials when the client has no photo. Board 3
+   * draws a brand tile with one or two letters; the old placeholder was a
+   * black silhouette, which reads as a broken image rather than as "no
+   * photo". Entities carry a single display name, so the first two words are
+   * what there is to work with.
+   */
+  get initials(): string {
+    const name: string = this.clientViewData?.displayName ?? '';
+    return name
+      .split(/\s+/)
+      .filter((part: string) => part.length)
+      .slice(0, 2)
+      .map((part: string) => part[0].toUpperCase())
+      .join('');
   }
 
   isActive(): boolean {

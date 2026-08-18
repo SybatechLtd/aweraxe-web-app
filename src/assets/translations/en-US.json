@@ -540,7 +540,11 @@
       "Withdraw": "Withdraw",
       "View Active Charges": "View Active Charges",
       "View Inactive Charges": "View Inactive Charges",
-      "Yes": "Yes"
+      "Yes": "Yes",
+      "Upload Image": "Upload Image",
+      "Capture Image": "Capture Image",
+      "Delete Image": "Delete Image",
+      "View Signature": "View Signature"
     },
     "catalogs": {
       "Interest payment waiver": "Interest Payment Waiver",
@@ -1202,7 +1206,8 @@
       "Working Days": "Working Days",
       "WriteOff reasons to Expense accounts": "WriteOff reasons to Expense accounts",
       "You can drag and drop the rows to set a Payment Allocations order": "You can drag and drop the rows to set a Payment Allocations order",
-      "You have created": "You have created"
+      "You have created": "You have created",
+      "Client details": "Client details"
     },
     "inputs": {
       "accounting": {
