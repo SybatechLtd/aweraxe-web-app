@@ -16,12 +16,14 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 /** Custom Services */
 import { AuthenticationService } from '../../authentication/authentication.service';
 import { PopoverService } from '../../../configuration-wizard/popover/popover.service';
+import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
 import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
 
 /** Custom Imports */
 import { frequentActivities } from './frequent-activities';
 import { SettingsService } from 'app/settings/settings.service';
 import { MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { LucideAngularModule } from 'lucide-angular';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -49,6 +51,7 @@ export class SidenavComponent implements OnInit, AfterViewInit {
   private settingsService = inject(SettingsService);
   configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
+  private dialog = inject(MatDialog);
 
   /** True if sidenav is in collapsed state. */
   @Input() sidenavCollapsed: boolean;
@@ -96,6 +99,12 @@ export class SidenavComponent implements OnInit, AfterViewInit {
    * Logs out the authenticated user and redirects to login page.
    * Uses unified AuthenticationService which handles both OAuth2 and OIDC logout.
    */
+  /** The drawer carried Keyboard Shortcuts as a row; it opens the same dialog
+   *  the ribbon's View and Help tabs open. */
+  openKeyboardShortcuts() {
+    this.dialog.open(KeyboardShortcutsDialogComponent);
+  }
+
   logout() {
     this.authenticationService
       .logout()

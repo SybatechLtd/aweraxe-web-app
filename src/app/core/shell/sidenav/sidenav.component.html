@@ -1,16 +1,20 @@
-<!-- Navigation pane.
+<!-- The left pane.
 
-     Board 3: a 256px pane headed NAVIGATION, 44px rows carrying a 4px active
-     indicator, and the operator's identity pinned to the bottom. Destinations
-     only -- commands are the ribbon's job. Collapsed, the pane keeps the icons
-     and drops everything else. -->
+     Board 3: 256px, 44px rows carrying a 4px active indicator, the operator's
+     identity pinned to the bottom, and collapsed to icons on demand.
+
+     It holds what the Mifos X drawer held -- Frequently Accessed, then the
+     Main Items task list -- and nothing else. Sections (Clients, Accounting,
+     Reports, Admin) live on the ribbon, which is where the old top toolbar
+     put them. Listing them here as well is what made two navigation systems
+     out of one: five ribbon tabs shared a label with a pane row, and the Home
+     tab alone reproduced nine of the pane's destinations as tiles. -->
 <nav class="awer-nav" [class.awer-nav--compact]="sidenavCollapsed">
   <!-- The lockup lives on the masthead; the pane opens straight into
        navigation. The wizard still needs an anchor here. -->
   <div #logo class="app-brand" [routerLink]="['/home']" hidden></div>
 
   <div class="awer-nav-header">
-    <span class="awer-nav-header-title">{{ 'labels.menus.Navigation' | translate }}</span>
     <span class="awer-nav-header-spacer"></span>
     <button
       type="button"
@@ -24,117 +28,31 @@
   </div>
 
   <div class="awer-nav-list">
-    <a
-      class="awer-nav-item"
-      [routerLink]="['/home']"
-      routerLinkActive="awer-nav-item--active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      [matTooltip]="sidenavCollapsed ? ('labels.menus.Home' | translate) : ''"
-      matTooltipPosition="after"
-    >
-      <span class="awer-nav-indicator"></span>
-      <lucide-icon name="layout-dashboard" [size]="19"></lucide-icon>
-      <span class="awer-nav-label">{{ 'labels.menus.Home' | translate }}</span>
-    </a>
+    <!-- Frequently Accessed first, as the drawer had it: what this operator
+         actually opens, before the fixed list everyone shares. -->
+    @if (mappedActivities.length) {
+      <div #frequentlyAccessed class="awer-nav-section">
+        <span class="awer-nav-section-title">{{ 'labels.menus.Frequently Accessed' | translate }}</span>
+      </div>
+      @for (activity of mappedActivities; track activity.path) {
+        <a
+          class="awer-nav-item"
+          [routerLink]="[activity.path]"
+          routerLinkActive="awer-nav-item--active"
+          [matTooltip]="sidenavCollapsed ? activity.toolTip : ''"
+          matTooltipPosition="after"
+        >
+          <span class="awer-nav-indicator"></span>
+          <lucide-icon [name]="activity.lucide || 'compass'" [size]="19"></lucide-icon>
+          <span class="awer-nav-label">{{ activity.toolTip }}</span>
+        </a>
+      }
+      <hr class="awer-nav-rule" />
+    }
 
-    <a
-      class="awer-nav-item"
-      [routerLink]="['/clients']"
-      routerLinkActive="awer-nav-item--active"
-      [matTooltip]="sidenavCollapsed ? ('labels.menus.Clients' | translate) : ''"
-      matTooltipPosition="after"
-    >
-      <span class="awer-nav-indicator"></span>
-      <lucide-icon name="users" [size]="19"></lucide-icon>
-      <span class="awer-nav-label">{{ 'labels.menus.Clients' | translate }}</span>
-    </a>
-
-    <a
-      class="awer-nav-item"
-      [routerLink]="['/groups']"
-      routerLinkActive="awer-nav-item--active"
-      [matTooltip]="sidenavCollapsed ? ('labels.menus.Groups' | translate) : ''"
-      matTooltipPosition="after"
-    >
-      <span class="awer-nav-indicator"></span>
-      <lucide-icon name="users-round" [size]="19"></lucide-icon>
-      <span class="awer-nav-label">{{ 'labels.menus.Groups' | translate }}</span>
-    </a>
-
-    <a
-      class="awer-nav-item"
-      [routerLink]="['/centers']"
-      routerLinkActive="awer-nav-item--active"
-      [matTooltip]="sidenavCollapsed ? ('labels.menus.Centers' | translate) : ''"
-      matTooltipPosition="after"
-    >
-      <span class="awer-nav-indicator"></span>
-      <lucide-icon name="network" [size]="19"></lucide-icon>
-      <span class="awer-nav-label">{{ 'labels.menus.Centers' | translate }}</span>
-    </a>
-
-    <a
-      #chartOfAccounts
-      class="awer-nav-item"
-      [routerLink]="['/accounting']"
-      routerLinkActive="awer-nav-item--active"
-      [matTooltip]="sidenavCollapsed ? ('labels.menus.Accounting' | translate) : ''"
-      matTooltipPosition="after"
-    >
-      <span class="awer-nav-indicator"></span>
-      <lucide-icon name="book-open" [size]="19"></lucide-icon>
-      <span class="awer-nav-label">{{ 'labels.menus.Accounting' | translate }}</span>
-    </a>
-
-    <a
-      class="awer-nav-item"
-      [routerLink]="['/reports']"
-      routerLinkActive="awer-nav-item--active"
-      [matTooltip]="sidenavCollapsed ? ('labels.menus.Reports' | translate) : ''"
-      matTooltipPosition="after"
-    >
-      <span class="awer-nav-indicator"></span>
-      <lucide-icon name="chart-column" [size]="19"></lucide-icon>
-      <span class="awer-nav-label">{{ 'labels.menus.Reports' | translate }}</span>
-    </a>
-
-    <a
-      class="awer-nav-item"
-      [routerLink]="['/products']"
-      routerLinkActive="awer-nav-item--active"
-      [matTooltip]="sidenavCollapsed ? ('labels.menus.Products' | translate) : ''"
-      matTooltipPosition="after"
-    >
-      <span class="awer-nav-indicator"></span>
-      <lucide-icon name="package" [size]="19"></lucide-icon>
-      <span class="awer-nav-label">{{ 'labels.menus.Products' | translate }}</span>
-    </a>
-
-    <a
-      class="awer-nav-item"
-      [routerLink]="['/organization']"
-      routerLinkActive="awer-nav-item--active"
-      [matTooltip]="sidenavCollapsed ? ('labels.menus.Organization' | translate) : ''"
-      matTooltipPosition="after"
-    >
-      <span class="awer-nav-indicator"></span>
-      <lucide-icon name="building-2" [size]="19"></lucide-icon>
-      <span class="awer-nav-label">{{ 'labels.menus.Organization' | translate }}</span>
-    </a>
-
-    <a
-      class="awer-nav-item"
-      [routerLink]="['/system']"
-      routerLinkActive="awer-nav-item--active"
-      [matTooltip]="sidenavCollapsed ? ('labels.menus.Admin' | translate) : ''"
-      matTooltipPosition="after"
-    >
-      <span class="awer-nav-indicator"></span>
-      <lucide-icon name="settings" [size]="19"></lucide-icon>
-      <span class="awer-nav-label">{{ 'labels.menus.Admin' | translate }}</span>
-    </a>
-
-    <hr class="awer-nav-rule" />
+    <div class="awer-nav-section">
+      <span class="awer-nav-section-title">{{ 'labels.menus.Main Items' | translate }}</span>
+    </div>
 
     <a
       #dashboard
@@ -188,6 +106,18 @@
 
     <a
       class="awer-nav-item"
+      [routerLink]="['/collections/individual-collection-sheet']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Individual Collection Sheet' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="clipboard-check" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Individual Collection Sheet' | translate }}</span>
+    </a>
+
+    <a
+      class="awer-nav-item"
       [routerLink]="['/notifications']"
       routerLinkActive="awer-nav-item--active"
       [matTooltip]="sidenavCollapsed ? ('labels.menus.Notifications' | translate) : ''"
@@ -198,24 +128,50 @@
       <span class="awer-nav-label">{{ 'labels.menus.Notifications' | translate }}</span>
     </a>
 
-    @if (mappedActivities.length) {
-      <div #frequentlyAccessed class="awer-nav-section">
-        <hr class="awer-nav-rule" />
-        <span class="awer-nav-section-title">{{ 'labels.menus.Frequently Accessed' | translate }}</span>
-      </div>
-      @for (activity of mappedActivities; track activity.path) {
-        <a
-          class="awer-nav-item"
-          [routerLink]="[activity.path]"
-          [matTooltip]="sidenavCollapsed ? activity.toolTip : ''"
-          matTooltipPosition="after"
-        >
-          <span class="awer-nav-indicator"></span>
-          <lucide-icon [name]="activity.lucide || 'compass'" [size]="19"></lucide-icon>
-          <span class="awer-nav-label">{{ activity.toolTip }}</span>
-        </a>
-      }
-    }
+    <a
+      class="awer-nav-item"
+      [routerLink]="['/accounting/journal-entries/frequent-postings']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Frequent Postings' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="refresh-cw" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Frequent Postings' | translate }}</span>
+    </a>
+
+    <a
+      class="awer-nav-item"
+      [routerLink]="['/accounting/journal-entries/create']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Create Journal Entry' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="plus" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Create Journal Entry' | translate }}</span>
+    </a>
+
+    <a
+      #chartOfAccounts
+      class="awer-nav-item"
+      [routerLink]="['/accounting/chart-of-accounts']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Chart of Accounts' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="network" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Chart of Accounts' | translate }}</span>
+    </a>
+
+    <!-- A dialog, not a destination, but the drawer carried it and operators
+         look for it here. The ribbon's View and Help tabs open the same one. -->
+    <button type="button" class="awer-nav-item" (click)="openKeyboardShortcuts()">
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="keyboard" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Keyboard Shortcuts' | translate }}</span>
+    </button>
   </div>
 
   <div class="awer-nav-spacer"></div>

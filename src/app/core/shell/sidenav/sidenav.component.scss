@@ -90,6 +90,18 @@
   border-top: var(--hairline) solid transparent;
   border-bottom: var(--hairline) solid transparent;
 
+  /* Keyboard Shortcuts is a dialog, so its row is a <button>. It has to give
+     up the UA's own box before it can sit in the same list as the links. */
+  &:is(button) {
+    width: 100%;
+    padding-left: 0;
+    font-family: inherit;
+    text-align: left;
+    background: none;
+    border-right: 0;
+    border-left: 0;
+  }
+
   lucide-icon {
     display: block;
     flex: 0 0 auto;

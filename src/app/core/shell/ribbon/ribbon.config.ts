@@ -627,6 +627,15 @@ export const RIBBON_TABS: RibbonTab[] = [
             permission: 'READ_REPORTS'
           },
           {
+            /* The accounting hub. It was only ever reachable from the left
+               pane, and the pane now holds the drawer's own items rather than
+               sections, so the ribbon has to carry it or nothing does. */
+            label: 'labels.menus.Accounting',
+            icon: 'book-open',
+            size: 'small',
+            route: ['/accounting']
+          },
+          {
             label: 'labels.menus.Refresh',
             icon: 'refresh-cw',
             size: 'small',
