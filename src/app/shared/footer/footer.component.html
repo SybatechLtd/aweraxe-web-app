@@ -1,41 +1,72 @@
-<div class="layout-column m-b-20 f12" ngClass="{{ styleClass }}" id="footer" *ngIf="displayBackEndInfo">
-  <mat-divider class="divider align-center"></mat-divider>
-  <div class="layout-column m-b-20 content-wrapper footer-center">
-    <table class="versions">
-      <tr>
-        <td class="footer-content">Tenant</td>
-        <td class="right footer-content">
-          {{ tenant | titlecase }}
-        </td>
-      </tr>
-      <tr>
-        <td class="footer-content">Mifos</td>
-        <td class="right footer-content">
-          {{ versions.mifos }} - <b>{{ hash }}</b>
-        </td>
-      </tr>
-      <tr>
-        <td class="footer-content">{{ 'labels.text.Fineract' | translate }}</td>
-        <td class="right footer-content">
-          {{ versions.fineract.version }} - <b>{{ versions.fineract.hash }}</b>
-        </td>
-      </tr>
-      <tr *ngIf="displayBackEndInfo">
-        <td class="footer-content">{{ 'labels.inputs.Server' | translate }}</td>
-        <td class="right footer-content">
-          {{ server }}
-        </td>
-      </tr>
-      <tr *ngIf="isBusinessDateDefined">
-        <td class="footer-content">{{ 'labels.text.Current Business Date' | translate }}:</td>
-        <td class="center footer-content business-date">
-          <b>{{ businessDate | date: 'EEEE, MMMM dd, y' }}</b>
-        </td>
-      </tr>
-    </table>
-  </div>
+@if (displayBackEndInfo) {
+  <!-- Status bar: server, tenant, build and business date are operator facts.
+       In the Office model they live on a status bar, not in the page body. -->
+  @if (variant === 'status-bar') {
+    <div class="awer-status-bar" id="status-bar">
+      <span class="awer-status-item">
+        <span class="awer-status-label">{{ 'labels.inputs.Tenant' | translate }}</span>
+        <span class="awer-status-value">{{ tenant | titlecase }}</span>
+      </span>
+      <span class="awer-status-item">
+        <span class="awer-status-label">{{ 'labels.inputs.Server' | translate }}</span>
+        <span class="awer-status-value">{{ server }}</span>
+      </span>
+      <span class="awer-status-item">
+        <span class="awer-status-label">AweraXe</span>
+        <span class="awer-status-value">{{ versions.mifos }} · {{ hash }}</span>
+      </span>
+      <span class="awer-status-item">
+        <span class="awer-status-label">{{ 'labels.text.Fineract' | translate }}</span>
+        <span class="awer-status-value">{{ versions.fineract.version }} · {{ versions.fineract.hash }}</span>
+      </span>
+      @if (isBusinessDateDefined) {
+        <span class="awer-status-item">
+          <span class="awer-status-label">{{ 'labels.text.Current Business Date' | translate }}</span>
+          <span class="awer-status-value">{{ businessDate | date: 'd MMM y' }}</span>
+        </span>
+      }
+      <span class="awer-status-spacer"></span>
+      <span class="awer-status-sig">AweraXe &middot; {{ 'labels.text.Banking Operating System' | translate }}</span>
+    </div>
+  } @else {
+    <div class="layout-column m-b-20 f12" ngClass="{{ styleClass }}" id="footer">
+      <mat-divider class="divider align-center"></mat-divider>
+      <div class="layout-column m-b-20 content-wrapper footer-center">
+        <table class="versions">
+          <tr>
+            <td class="footer-content">{{ 'labels.inputs.Tenant' | translate }}</td>
+            <td class="right footer-content">{{ tenant | titlecase }}</td>
+          </tr>
+          <tr>
+            <td class="footer-content">AweraXe</td>
+            <td class="right footer-content">
+              {{ versions.mifos }} - <b>{{ hash }}</b>
+            </td>
+          </tr>
+          <tr>
+            <td class="footer-content">{{ 'labels.text.Fineract' | translate }}</td>
+            <td class="right footer-content">
+              {{ versions.fineract.version }} - <b>{{ versions.fineract.hash }}</b>
+            </td>
+          </tr>
+          <tr>
+            <td class="footer-content">{{ 'labels.inputs.Server' | translate }}</td>
+            <td class="right footer-content">{{ server }}</td>
+          </tr>
+          <tr *ngIf="isBusinessDateDefined">
+            <td class="footer-content">{{ 'labels.text.Current Business Date' | translate }}:</td>
+            <td class="center footer-content business-date">
+              <b>{{ businessDate | date: 'EEEE, MMMM dd, y' }}</b>
+            </td>
+          </tr>
+        </table>
+      </div>
 
-  <div class="layout-column m-b-20 copy-label">
-    <p class="footer-content align-center">{{ 'APP_NAME' | translate }} {{ 'labels.text.by' | translate }} Mifos</p>
-  </div>
-</div>
+      <div class="layout-column m-b-20 copy-label">
+        <p class="footer-content align-center">
+          AweraXe &middot; {{ 'labels.text.Banking Operating System' | translate }}
+        </p>
+      </div>
+    </div>
+  }
+}

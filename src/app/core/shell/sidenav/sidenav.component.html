@@ -1,193 +1,191 @@
-<div
-  [ngClass]="{
-    'sidebar-full': !sidenavCollapsed,
-    'sidebar-compact': sidenavCollapsed
-  }"
->
-  <div class="navigation-panel layout-column">
-    <!-- TODO: Allow customization by organization -->
-    <div class="app-brand" [routerLink]="['/home']">
-      <img src="assets/images/MifosX_logo.png" alt="app-logo" class="app-logo" />
-      <span #logo class="app-logo-text text-muted">{{ 'APP_NAME' | translate }}</span>
-    </div>
+<!-- The left pane.
 
-    <div class="app-user">
-      <div class="app-user-photo">
-        <!-- TODO: Decision to be taken on providing this feature -->
-        <img src="assets/images/user_placeholder.png" alt="app-user-photo" />
-      </div>
-      <span class="app-user-name mb-05"> {{ tenantIdentifier }} / {{ username }} </span>
-      <div #userPanel class="app-user-controls">
-        <button
-          class="xs-button"
-          mat-icon-button
-          matTooltip="{{ 'tooltips.Settings' | translate }}"
-          [routerLink]="['/settings']"
-        >
-          <fa-icon icon="cog"></fa-icon>
-        </button>
-        <button class="xs-button" mat-icon-button matTooltip="{{ 'tooltips.Sign Out' | translate }}" (click)="logout()">
-          <fa-icon icon="sign-out-alt"></fa-icon>
-        </button>
-      </div>
-    </div>
+     Board 3: 256px, 44px rows carrying a 4px active indicator, the operator's
+     identity pinned to the bottom, and collapsed to icons on demand.
 
-    <div class="app-sidenav">
-      <div #frequentlyAccessed>
-        <div class="mt-1 mb-1 nav-item-sep">
-          <mat-divider></mat-divider>
-          <span class="text-muted icon-menu-title">{{ 'labels.menus.Frequently Accessed' | translate }}</span>
-        </div>
-      </div>
-      <div class="icon-menu">
-        @for (activity of mappedActivities; track activity) {
-          <div class="icon-menu-item">
-            <button
-              mat-raised-button
-              [matTooltipPosition]="tooltipPosition"
-              [matTooltip]="activity.toolTip"
-              [routerLink]="[activity.path]"
-            >
-              <fa-icon [icon]="activity.icon" size="lg"></fa-icon>
-            </button>
-          </div>
-        }
-      </div>
+     It holds what the Mifos X drawer held -- Frequently Accessed, then the
+     Main Items task list -- and nothing else. Sections (Clients, Accounting,
+     Reports, Admin) live on the ribbon, which is where the old top toolbar
+     put them. Listing them here as well is what made two navigation systems
+     out of one: five ribbon tabs shared a label with a pane row, and the Home
+     tab alone reproduced nine of the pane's destinations as tiles. -->
+<nav class="awer-nav" [class.awer-nav--compact]="sidenavCollapsed">
+  <!-- The lockup lives on the masthead; the pane opens straight into
+       navigation. The wizard still needs an anchor here. -->
+  <div #logo class="app-brand" [routerLink]="['/home']" hidden></div>
 
-      <div class="nav-item-sep">
-        <mat-divider></mat-divider>
-        <span class="text-muted">{{ 'labels.menus.Main Items' | translate }}</span>
-      </div>
-
-      <mat-nav-list>
-        <mat-list-item
-          [routerLink]="['/dashboard']"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'tooltips.Dashboard' | translate }}"
-          routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
-        >
-          <mat-icon matListIcon>
-            <fa-icon icon="tachometer-alt" size="sm"></fa-icon>
-          </mat-icon>
-          <a matLine #dashboard>{{ 'labels.menus.Dashboard' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item
-          [routerLink]="['/navigation']"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'tooltips.Navigation' | translate }}"
-          routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
-        >
-          <mat-icon matListIcon>
-            <fa-icon icon="location-arrow" size="sm"></fa-icon>
-          </mat-icon>
-          <a matLine #navigation>{{ 'labels.menus.Navigation' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item
-          [routerLink]="['/checker-inbox-and-tasks/checker-inbox']"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'tooltips.Checker Inbox and Tasks' | translate }}"
-          routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
-        >
-          <mat-icon matListIcon>
-            <i class="fa fa-check"></i>
-          </mat-icon>
-          <a matLine>{{ 'labels.menus.Checker Inbox and Tasks' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item
-          [routerLink]="['/collections/collection-sheet']"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'labels.menus.Collection Sheet' | translate }}"
-          routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
-        >
-          <mat-icon matListIcon>
-            <i class="fa fa-tasks"></i>
-          </mat-icon>
-          <a matLine>{{ 'labels.menus.Collection Sheet' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item
-          [routerLink]="['/collections/individual-collection-sheet']"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'tooltips.Individual Collection Sheet' | translate }}"
-          routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
-        >
-          <mat-icon matListIcon>
-            <i class="fa fa-tasks"></i>
-          </mat-icon>
-          <a matLine>{{ 'labels.menus.Individual Collection Sheet' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item
-          [routerLink]="['/notifications']"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'tooltips.Notifications' | translate }}"
-          routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
-        >
-          <mat-icon matListIcon>
-            <fa-icon icon="bell" size="sm"></fa-icon>
-          </mat-icon>
-          <a matLine>{{ 'labels.menus.Notifications' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item
-          [routerLink]="['/accounting/journal-entries/frequent-postings']"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'tooltips.Frequent Postings' | translate }}"
-          routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
-        >
-          <mat-icon matListIcon>
-            <fa-icon icon="sync" size="sm"></fa-icon>
-          </mat-icon>
-          <a matLine #frequentPostings>{{ 'labels.menus.Frequent Postings' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item
-          [routerLink]="['/accounting/journal-entries/create']"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'tooltips.Create Journal Entry' | translate }}"
-          routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
-        >
-          <mat-icon matListIcon>
-            <fa-icon icon="plus" size="sm"></fa-icon>
-          </mat-icon>
-          <a matLine #createJournalEntry>{{ 'labels.menus.Create Journal Entry' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item
-          [routerLink]="['/accounting/chart-of-accounts']"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'tooltips.Chart Of Accounts' | translate }}"
-          routerLinkActive="active-menu"
-          [routerLinkActiveOptions]="{ exact: false }"
-        >
-          <mat-icon matListIcon>
-            <fa-icon icon="sitemap" size="sm"></fa-icon>
-          </mat-icon>
-          <a matLine #chartOfAccounts>{{ 'labels.menus.Chart of Accounts' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item
-          (click)="showKeyboardShortcuts()"
-          [matTooltipPosition]="tooltipPosition"
-          matTooltip="{{ 'tooltips.Keyboard Shortcuts' | translate }}"
-        >
-          <mat-icon matListIcon>
-            <fa-icon icon="keyboard" size="sm"></fa-icon>
-          </mat-icon>
-          <a matLine>{{ 'labels.menus.Keyboard Shortcuts' | translate }}</a>
-        </mat-list-item>
-        <mat-list-item [matTooltipPosition]="tooltipPosition" matTooltip="{{ 'tooltips.Help' | translate }}">
-          <mat-icon matListIcon (click)="help()">
-            <fa-icon icon="question-circle" size="sm"></fa-icon>
-          </mat-icon>
-          <a matLine>{{ 'labels.menus.Help' | translate }}</a>
-        </mat-list-item>
-      </mat-nav-list>
-    </div>
+  <div class="awer-nav-header">
+    <span class="awer-nav-header-spacer"></span>
+    <button
+      type="button"
+      class="awer-nav-collapse"
+      (click)="toggleCollapse.emit()"
+      [attr.aria-label]="'tooltips.Toggle Collapse' | translate"
+      [matTooltip]="'tooltips.Toggle Collapse' | translate"
+    >
+      <lucide-icon [name]="sidenavCollapsed ? 'chevrons-right' : 'chevrons-left'" [size]="19"></lucide-icon>
+    </button>
   </div>
-</div>
+
+  <div class="awer-nav-list">
+    <!-- Frequently Accessed first, as the drawer had it: what this operator
+         actually opens, before the fixed list everyone shares. -->
+    @if (mappedActivities.length) {
+      <div #frequentlyAccessed class="awer-nav-section">
+        <span class="awer-nav-section-title">{{ 'labels.menus.Frequently Accessed' | translate }}</span>
+      </div>
+      @for (activity of mappedActivities; track activity.path) {
+        <a
+          class="awer-nav-item"
+          [routerLink]="[activity.path]"
+          routerLinkActive="awer-nav-item--active"
+          [matTooltip]="sidenavCollapsed ? activity.toolTip : ''"
+          matTooltipPosition="after"
+        >
+          <span class="awer-nav-indicator"></span>
+          <lucide-icon [name]="activity.lucide || 'compass'" [size]="19"></lucide-icon>
+          <span class="awer-nav-label">{{ activity.toolTip }}</span>
+        </a>
+      }
+      <hr class="awer-nav-rule" />
+    }
+
+    <div class="awer-nav-section">
+      <span class="awer-nav-section-title">{{ 'labels.menus.Main Items' | translate }}</span>
+    </div>
+
+    <a
+      #dashboard
+      class="awer-nav-item"
+      [routerLink]="['/dashboard']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Dashboard' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="layers" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Dashboard' | translate }}</span>
+    </a>
+
+    <a
+      #navigation
+      class="awer-nav-item"
+      [routerLink]="['/navigation']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Navigation' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="compass" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Navigation' | translate }}</span>
+    </a>
+
+    <a
+      class="awer-nav-item"
+      [routerLink]="['/checker-inbox-and-tasks/checker-inbox']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Checker Inbox and Tasks' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="check-check" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Checker Inbox and Tasks' | translate }}</span>
+    </a>
+
+    <a
+      class="awer-nav-item"
+      [routerLink]="['/collections/collection-sheet']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Collection Sheet' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="clipboard-list" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Collection Sheet' | translate }}</span>
+    </a>
+
+    <a
+      class="awer-nav-item"
+      [routerLink]="['/collections/individual-collection-sheet']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Individual Collection Sheet' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="clipboard-check" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Individual Collection Sheet' | translate }}</span>
+    </a>
+
+    <a
+      class="awer-nav-item"
+      [routerLink]="['/notifications']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Notifications' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="bell" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Notifications' | translate }}</span>
+    </a>
+
+    <a
+      class="awer-nav-item"
+      [routerLink]="['/accounting/journal-entries/frequent-postings']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Frequent Postings' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="refresh-cw" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Frequent Postings' | translate }}</span>
+    </a>
+
+    <a
+      class="awer-nav-item"
+      [routerLink]="['/accounting/journal-entries/create']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Create Journal Entry' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="plus" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Create Journal Entry' | translate }}</span>
+    </a>
+
+    <a
+      #chartOfAccounts
+      class="awer-nav-item"
+      [routerLink]="['/accounting/chart-of-accounts']"
+      routerLinkActive="awer-nav-item--active"
+      [matTooltip]="sidenavCollapsed ? ('labels.menus.Chart of Accounts' | translate) : ''"
+      matTooltipPosition="after"
+    >
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="network" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Chart of Accounts' | translate }}</span>
+    </a>
+
+    <!-- A dialog, not a destination, but the drawer carried it and operators
+         look for it here. The ribbon's View and Help tabs open the same one. -->
+    <button type="button" class="awer-nav-item" (click)="openKeyboardShortcuts()">
+      <span class="awer-nav-indicator"></span>
+      <lucide-icon name="keyboard" [size]="19"></lucide-icon>
+      <span class="awer-nav-label">{{ 'labels.menus.Keyboard Shortcuts' | translate }}</span>
+    </button>
+  </div>
+
+  <div class="awer-nav-spacer"></div>
+
+  <!-- Identity, pinned to the foot of the pane. -->
+  <a #userPanel class="awer-nav-user" [routerLink]="['/profile']">
+    <span class="awer-nav-user-avatar">{{ initials }}</span>
+    <span class="awer-nav-user-text">
+      <span class="awer-nav-user-name">{{ username }}</span>
+      <span class="awer-nav-user-org">{{ tenantIdentifier }}</span>
+    </span>
+    <lucide-icon name="chevron-right" [size]="17"></lucide-icon>
+  </a>
+</nav>
 
 <ng-template #templateLogo let-popover="popover">
   <h2>{{ 'labels.text.Home' | translate }}</h2>
@@ -226,30 +224,6 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(templateFrequentlyAccessed, frequentlyAccessed, 'bottom', true)"
-    >
-      {{ 'labels.buttons.Next' | translate }}
-    </button>
-  </div>
-</ng-template>
-
-<ng-template #templateFrequentlyAccessed let-popover="popover">
-  <h2>{{ 'labels.menus.Frequently Accessed' | translate }}</h2>
-  <p class="mw300">{{ 'labels.text.Shortcut to the frequently accessed components' | translate }}</p>
-  <div class="layout-row align-end gap-2px responsive-column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      {{ 'labels.buttons.Close' | translate }}
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateUserPanel, userPanel, 'bottom', true)"
-    >
-      {{ 'labels.buttons.Back' | translate }}
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
       (click)="popover.close(); showPopover(templateDashboard, dashboard, 'bottom', true)"
     >
       {{ 'labels.buttons.Next' | translate }}
@@ -267,7 +241,7 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(templateFrequentlyAccessed, frequentlyAccessed, 'bottom', true)"
+      (click)="popover.close(); showPopover(templateUserPanel, userPanel, 'bottom', true)"
     >
       {{ 'labels.buttons.Back' | translate }}
     </button>
@@ -298,54 +272,6 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(templateFrequentPostings, frequentPostings, 'top', true)"
-    >
-      {{ 'labels.buttons.Next' | translate }}
-    </button>
-  </div>
-</ng-template>
-
-<ng-template #templateFrequentPostings let-popover="popover">
-  <h2>{{ 'labels.menus.Frequent Postings' | translate }}</h2>
-  <p class="mw300">{{ 'labels.text.Shortcut accounting rules' | translate }}</p>
-  <div class="layout-row align-end gap-2px responsive-column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      {{ 'labels.buttons.Close' | translate }}
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateNavigation, navigation, 'bottom', true)"
-    >
-      {{ 'labels.buttons.Back' | translate }}
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateCreateJournalEntry, createJournalEntry, 'top', true)"
-    >
-      {{ 'labels.buttons.Next' | translate }}
-    </button>
-  </div>
-</ng-template>
-
-<ng-template #templateCreateJournalEntry let-popover="popover">
-  <h2>{{ 'labels.menus.Create Journal Entry' | translate }}</h2>
-  <p class="mw300">{{ 'labels.text.Shortcut entry screen' | translate }}</p>
-  <div class="layout-row align-end gap-2px responsive-column">
-    <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
-      {{ 'labels.buttons.Close' | translate }}
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
-      (click)="popover.close(); showPopover(templateFrequentPostings, frequentPostings, 'top', true)"
-    >
-      {{ 'labels.buttons.Back' | translate }}
-    </button>
-    <button
-      mat-raised-button
-      color="primary"
       (click)="popover.close(); showPopover(templateChartOfAccounts, chartOfAccounts, 'top', true)"
     >
       {{ 'labels.buttons.Next' | translate }}
@@ -354,7 +280,7 @@
 </ng-template>
 
 <ng-template #templateChartOfAccounts let-popover="popover">
-  <h2>{{ 'labels.menus.Chart of Accounts' | translate }}</h2>
+  <h2>{{ 'labels.menus.Accounting' | translate }}</h2>
   <p class="mw300">{{ 'labels.text.Shortcut accounts screen' | translate }}</p>
   <div class="layout-row align-end gap-2px responsive-column">
     <button mat-raised-button color="warn" (click)="popover.close(); configurationWizardService.closeConfigWizard()">
@@ -363,7 +289,7 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(templateCreateJournalEntry, createJournalEntry, 'top', true)"
+      (click)="popover.close(); showPopover(templateNavigation, navigation, 'bottom', true)"
     >
       {{ 'labels.buttons.Back' | translate }}
     </button>

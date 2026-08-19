@@ -1,36 +1,45 @@
-<!-- Application Shell -->
-<mat-sidenav-container id="mifosx-shell-container" autosize>
-  <!-- Sidenav -->
-  <mat-sidenav
-    #sidenav
-    class="sidebar-panel"
-    [ngClass]="{
-      'sidebar-full': !sidenavCollapsed,
-      'sidebar-compact': sidenavCollapsed
-    }"
-    [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
-    [mode]="(isHandset$ | async) ? 'over' : 'side'"
-    [opened]="(isHandset$ | async) === false"
-  >
-    <mifosx-sidenav [sidenavCollapsed]="sidenavCollapsed"></mifosx-sidenav>
-  </mat-sidenav>
+<!-- Application Shell
 
-  <!-- Content -->
-  <mat-sidenav-content class="sidenav">
-    <!-- Toolbar -->
-    <mifosx-toolbar [sidenav]="sidenav" (collapse)="toggleCollapse($event)"></mifosx-toolbar>
-    <!-- Progress Bar -->
-    @if (progressBarMode !== 'none') {
-      <div>
-        <div class="loading"></div>
-      </div>
-    }
+     Board 3 stacks the console in four bands: a full-bleed masthead, a
+     full-bleed ribbon, then the working area, with the navigation pane on its
+     left and the status bar pinned to the foot of the working column. The
+     ribbon spans the whole width because its commands act on the screen, not
+     on the pane. -->
+<div class="awer-shell">
+  <!-- Masthead -->
+  <mifosx-toolbar [sidenav]="sidenav" (collapse)="toggleCollapse($event)"></mifosx-toolbar>
 
-    <!-- Breadcrumb -->
-    <mifosx-breadcrumb></mifosx-breadcrumb>
-    <!-- Content -->
-    <mifosx-content></mifosx-content>
-    <!-- Footer -->
-    <mifosx-footer [styleClass]="'main-page'"></mifosx-footer>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  <!-- Ribbon: the one command surface -->
+  <mifosx-ribbon (toggleNav)="toggleSidenavCollapse()"></mifosx-ribbon>
+
+  <!-- Progress Bar -->
+  @if (progressBarMode !== 'none') {
+    <div>
+      <div class="loading"></div>
+    </div>
+  }
+
+  <mat-sidenav-container id="mifosx-shell-container" autosize>
+    <!-- Navigation pane -->
+    <mat-sidenav
+      #sidenav
+      class="sidebar-panel"
+      [ngClass]="{
+        'sidebar-full': !sidenavCollapsed,
+        'sidebar-compact': sidenavCollapsed
+      }"
+      [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
+      [mode]="(isHandset$ | async) ? 'over' : 'side'"
+      [opened]="(isHandset$ | async) === false"
+    >
+      <mifosx-sidenav [sidenavCollapsed]="sidenavCollapsed" (toggleCollapse)="toggleSidenavCollapse()"></mifosx-sidenav>
+    </mat-sidenav>
+
+    <!-- Working column: page head on the ambient, content sheet, status bar. -->
+    <mat-sidenav-content class="awer-main">
+      <mifosx-breadcrumb></mifosx-breadcrumb>
+      <mifosx-content></mifosx-content>
+      <mifosx-footer variant="status-bar"></mifosx-footer>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

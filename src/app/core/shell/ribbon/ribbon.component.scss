@@ -1,0 +1,239 @@
+/* Ribbon — measurements from board 3 of designs/rebrand.pen.
+
+   Tab strip 44px over a 118px body, both acrylic over the mica canvas. The
+   body carries the only drop shadow in the chrome: it is the surface that
+   floats over the working area. */
+
+:host {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.awer-ribbon {
+  display: flex;
+  flex-direction: column;
+}
+
+/* -- Tab strip ------------------------------------------------------------ */
+
+.awer-ribbon-tabs {
+  display: flex;
+  align-items: flex-end;
+  height: var(--h-ribbon-tabs);
+  padding: 0;
+  overflow: auto hidden;
+  background: var(--acrylic-ribbon);
+  border-bottom: var(--hairline) solid var(--stroke-strong);
+  backdrop-filter: blur(var(--blur-ribbon));
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.awer-ribbon-tab {
+  flex: 0 0 auto;
+  height: var(--h-ribbon-tabs);
+  padding: 0 20px;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  font-weight: 400;
+  color: var(--ink);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-bottom: var(--select-edge) solid transparent;
+
+  &:hover {
+    background: var(--brand-10);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-100);
+    outline-offset: -2px;
+  }
+}
+
+.awer-ribbon-tab--active {
+  font-weight: 500;
+  color: var(--brand-100);
+  background: var(--select-tab);
+  border-bottom-color: var(--brand-100);
+
+  &:hover {
+    background: var(--select-tab);
+  }
+}
+
+/* The backstage tab is what you do to the session, not to the record, so it
+   is painted rather than underlined — the same distinction Office draws. */
+.awer-ribbon-tab--backstage {
+  padding: 0 22px;
+  font-weight: 500;
+  color: #fff;
+  background: var(--brand-140);
+
+  &:hover {
+    background: var(--brand-120);
+  }
+}
+
+/* -- Body ----------------------------------------------------------------- */
+
+.awer-ribbon-body {
+  display: flex;
+  align-items: stretch;
+  height: var(--h-ribbon-body);
+  padding: 8px 14px 0;
+  overflow: auto hidden;
+  background: var(--acrylic-ribbon);
+  border-bottom: var(--hairline) solid var(--stroke-strong);
+  box-shadow: var(--shadow-ribbon);
+  backdrop-filter: blur(var(--blur-ribbon));
+  scrollbar-width: thin;
+}
+
+.awer-ribbon-group {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+
+  /* The divider is shorter than the group so it reads as a separator rather
+     than a border; 92px against a 110px group, as drawn. */
+  & + & {
+    position: relative;
+    margin-left: 1px;
+
+    &::before {
+      position: absolute;
+      top: 9px;
+      left: -1px;
+      width: 1px;
+      height: 92px;
+      content: '';
+      background: var(--stroke);
+    }
+  }
+}
+
+.awer-ribbon-items {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 86px;
+  padding: 0 8px;
+}
+
+.awer-ribbon-caption {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* -- Commands -------------------------------------------------------------
+
+   The two shapes share their type and their icon colouring, so those are
+   declared once. The blocks below read in ascending specificity: base, then
+   the per-shape geometry, then the interactive states, then the primary tile.
+   ------------------------------------------------------------------------- */
+
+.awer-ribbon-tile,
+.awer-ribbon-row {
+  font-family: var(--font-body);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  background: transparent;
+  border-radius: var(--radius-control);
+
+  lucide-icon {
+    display: block;
+    flex: 0 0 auto;
+    color: var(--body);
+  }
+}
+
+.awer-ribbon-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 82px;
+  padding: 10px 5px;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.25;
+  text-align: center;
+  border: var(--hairline) solid transparent;
+
+  /* Two lines, then clipped. A long label must not push the tile wider or it
+     lands on top of its neighbour. */
+  span {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+.awer-ribbon-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 208px;
+  padding: 0 6px;
+}
+
+.awer-ribbon-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+  height: 26px;
+  padding: 0 7px;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  border: 0;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.awer-ribbon-tile:hover,
+.awer-ribbon-row:hover {
+  background: var(--brand-20);
+
+  lucide-icon {
+    color: var(--brand-100);
+  }
+}
+
+.awer-ribbon-tile:focus-visible,
+.awer-ribbon-row:focus-visible {
+  outline: 2px solid var(--brand-100);
+  outline-offset: -2px;
+}
+
+.awer-ribbon-tile:active {
+  background: var(--brand-40);
+}
+
+/* The first command of the first group is the one the screen exists for. */
+.awer-ribbon-tile.awer-ribbon-tile--primary {
+  color: var(--brand-100);
+  background: var(--select-tile);
+  border-color: var(--glass-rim);
+
+  lucide-icon {
+    color: var(--brand-100);
+  }
+}

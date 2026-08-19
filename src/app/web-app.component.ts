@@ -19,6 +19,7 @@ import { environment } from '../environments/environment';
 /** Custom Services */
 import { Logger } from './core/logger/logger.service';
 import { ThemeStorageService } from './shared/theme-picker/theme-storage.service';
+import { BrandService } from './core/brand/brand.service';
 import { AlertService } from './core/alert/alert.service';
 import { AuthenticationService } from './core/authentication/authentication.service';
 import { SettingsService } from './settings/settings.service';
@@ -34,7 +35,7 @@ import { I18nService } from './core/i18n/i18n.service';
 import { ThemingService } from './shared/theme-toggle/theming.service';
 
 /** Initialize Logger */
-const log = new Logger('MifosX');
+const log = new Logger('AweraXe');
 
 import { registerLocaleData } from '@angular/common';
 import localeCS from '@angular/common/locales/cs';
@@ -121,7 +122,8 @@ export class WebAppComponent implements OnInit, OnDestroy {
     private themingService: ThemingService,
     private dateUtils: Dates,
     private idle: IdleTimeoutService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private brandService: BrandService
   ) {}
 
   @HostBinding('class') public cssClass: string;
@@ -139,6 +141,11 @@ export class WebAppComponent implements OnInit, OnDestroy {
    */
 
   ngOnInit() {
+    // Apply any per-tenant brand override before first paint. The ramp resolves
+    // through --brand-primary-*, so this rebrands Material and the console
+    // chrome alike without a rebuild.
+    this.brandService.applyEnvironmentBrand();
+
     this.themingService.theme.subscribe((value: string) => {
       this.cssClass = value;
     });

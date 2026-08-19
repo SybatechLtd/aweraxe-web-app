@@ -12,6 +12,8 @@ import { Breadcrumb } from './breadcrumb.model';
 import { PopoverService } from '../../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
 import { TranslateService } from '@ngx-translate/core';
+import { MatButton } from '@angular/material/button';
+import { LucideAngularModule } from 'lucide-angular';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -51,18 +53,31 @@ const routeAddBreadcrumbLink = 'addBreadcrumbLink';
   templateUrl: './breadcrumb.component.html',
   styleUrls: ['./breadcrumb.component.scss'],
   imports: [
-    ...STANDALONE_SHARED_IMPORTS
+    ...STANDALONE_SHARED_IMPORTS,
+    MatButton,
+    LucideAngularModule
   ]
 })
 export class BreadcrumbComponent implements AfterViewInit {
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
-  private configurationWizardService = inject(ConfigurationWizardService);
+  configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
   private translateService = inject(TranslateService);
 
   /** Array of breadcrumbs. */
-  breadcrumbs: Breadcrumb[];
+  breadcrumbs: Breadcrumb[] = [];
+
+  /** Everything above the current page, which the trail renders as links. */
+  get crumbs(): Breadcrumb[] {
+    return this.breadcrumbs.slice(0, -1);
+  }
+
+  /** The last crumb is the page, and the page head sets it as the title. */
+  get title(): string {
+    const last = this.breadcrumbs[this.breadcrumbs.length - 1];
+    return last ? this.getTranslate(last.label) : '';
+  }
   /* Reference of breadcrumb */
   @ViewChild('breadcrumb') breadcrumb: ElementRef<any>;
   /* Template for popover on breadcrumb */

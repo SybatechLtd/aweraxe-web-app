@@ -1,18 +1,14 @@
+/* The row above the grid -- Hide reversed, Hide accruals, Export -- is the
+   console's filter band now (section 13 of theme/_console.scss). The rem
+   padding and the 1% nudge under .accruals that used to sit here outranked
+   it, because component styles are scoped and load last. */
+
 @use 'assets/styles/helper';
 @use 'assets/styles/colours' as *;
 
 .container {
   padding-bottom: 2%;
   max-width: 100%;
-
-  .transaction-buttons {
-    padding-bottom: 1rem;
-    padding-top: 1rem;
-
-    .accruals {
-      padding-top: 1%;
-    }
-  }
 
   table {
     width: 100%;
@@ -62,10 +58,6 @@
 
 .td-min-space {
   min-width: 60px;
-}
-
-.filter-box {
-  min-width: 280px;
 }
 
 .transaction-button {

@@ -86,8 +86,22 @@ import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
   ],
   providers: [
     {
+      /**
+       * The console's field is a label above a plain 40px box, not Material's
+       * label-inside-the-container. Pinning the label to 'always' float is what
+       * lets the theme lift it out of the box: it never sits in the shrunken
+       * in-container state, so an empty field and a filled one read the same
+       * and the placeholder is free to say what the field expects.
+       *
+       * 'dynamic' subscript sizing drops the permanent 20px band Material
+       * reserves under every field for a message that is usually absent —
+       * across ~1450 fields that band is most of the vertical noise in a form.
+       *
+       * These three lines are the whole reason the rebrand reaches every form
+       * in the app without editing 363 templates.
+       */
       provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
-      useValue: { appearance: 'fill' }
+      useValue: { appearance: 'fill', floatLabel: 'always', subscriptSizing: 'dynamic' }
     },
     {
       provide: STEPPER_GLOBAL_OPTIONS,

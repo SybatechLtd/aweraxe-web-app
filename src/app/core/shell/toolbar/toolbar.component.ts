@@ -13,7 +13,6 @@ import {
   ChangeDetectorRef,
   inject
 } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import { MatSidenav } from '@angular/material/sidenav';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Router, RouterLink } from '@angular/router';
@@ -28,24 +27,28 @@ import { PopoverService } from '../../../configuration-wizard/popover/popover.se
 import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
 
 /** Custom Components */
-import { ConfigurationWizardComponent } from '../../../configuration-wizard/configuration-wizard.component';
 import { NotificationsTrayComponent } from 'app/shared/notifications-tray/notifications-tray.component';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { MatDivider } from '@angular/material/divider';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { SearchToolComponent } from '../../../shared/search-tool/search-tool.component';
 import { LanguageSelectorComponent } from '../../../shared/language-selector/language-selector.component';
-import { MatIcon } from '@angular/material/icon';
 import { NotificationsTrayComponent as NotificationsTrayComponent_1 } from '../../../shared/notifications-tray/notifications-tray.component';
 import { ThemeToggleComponent } from '../../../shared/theme-toggle/theme-toggle.component';
+import { LucideAngularModule } from 'lucide-angular';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 import { environment } from '../../../../environments/environment';
+import { SettingsService } from 'app/settings/settings.service';
 
 /**
  * Toolbar component.
+ *
+ * The masthead: brand lockup, one global search field, and the operator's own
+ * controls. Destinations live in the navigation pane and commands in the
+ * ribbon, so nothing navigational is duplicated here.
  */
 @Component({
   selector: 'mifosx-toolbar',
@@ -55,14 +58,15 @@ import { environment } from '../../../../environments/environment';
     ...STANDALONE_SHARED_IMPORTS,
     MatToolbar,
     MatIconButton,
+    MatButton,
     MatTooltip,
-    FaIconComponent,
+    MatDivider,
     MatMenuTrigger,
     SearchToolComponent,
     LanguageSelectorComponent,
-    MatIcon,
     NotificationsTrayComponent_1,
     ThemeToggleComponent,
+    LucideAngularModule,
     MatMenu,
     MatMenuItem
   ]
@@ -72,13 +76,13 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
   private router = inject(Router);
   private authenticationService = inject(AuthenticationService);
   private popoverService = inject(PopoverService);
-  private configurationWizardService = inject(ConfigurationWizardService);
-  private dialog = inject(MatDialog);
+  configurationWizardService = inject(ConfigurationWizardService);
   private changeDetector = inject(ChangeDetectorRef);
+  private settingsService = inject(SettingsService);
 
-  /* Reference of institution */
+  /* Reference of the brand lockup, where the masthead tour starts */
   @ViewChild('institution') institution: ElementRef<any>;
-  /* Template for popover on institution */
+  /* Template for popover on the brand lockup */
   @ViewChild('templateInstitution') templateInstitution: TemplateRef<any>;
   /* Reference of appMenu */
   @ViewChild('appMenu') appMenu: ElementRef<any>;
@@ -91,23 +95,33 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
     .observe(Breakpoints.Handset)
     .pipe(map((result) => result.matches));
 
-  /** Sets the initial state of sidenav as collapsed. Not collapsed if false. */
-  sidenavCollapsed = true;
+  /** Signed-in operator, shown on the account chip. */
+  username = '';
 
-  /** Instance of sidenav. */
+  /** Instance of sidenav, so the handset overlay can be opened from the bar. */
   @Input() sidenav: MatSidenav;
   /** Sidenav collapse event. */
   @Output() collapse = new EventEmitter<boolean>();
 
-  /**
-   * Subscribes to breakpoint for handset.
-   */
+  /** Tenant the operator is acting against, surfaced on the masthead. */
+  get tenantIdentifier(): string {
+    return this.settingsService.tenantIdentifier || 'default';
+  }
+
+  /** Up to two letters for the account avatar. */
+  get initials(): string {
+    const parts = (this.username || '').split(/[\s._-]+/).filter(Boolean);
+    if (parts.length === 0) {
+      return '—';
+    }
+    if (parts.length === 1) {
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
   ngOnInit() {
-    this.isHandset$.subscribe((isHandset) => {
-      if (isHandset && this.sidenavCollapsed) {
-        this.toggleSidenavCollapse(false);
-      }
-    });
+    this.username = this.authenticationService.getCredentials()?.username ?? '';
   }
 
   ngAfterContentChecked(): void {
@@ -118,15 +132,7 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
    * Toggles the current state of sidenav.
    */
   toggleSidenav() {
-    this.sidenav.toggle();
-  }
-
-  /**
-   * Toggles the current collapsed state of sidenav.
-   */
-  toggleSidenavCollapse(sidenavCollapsed?: boolean) {
-    this.sidenavCollapsed = sidenavCollapsed || !this.sidenavCollapsed;
-    this.collapse.emit(this.sidenavCollapsed);
+    this.sidenav?.toggle();
   }
 
   /**
@@ -145,17 +151,16 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
   }
 
   /**
-   * Opens Mifos JIRA Wiki page.
+   * Opens the product documentation configured for this deployment.
    */
   help() {
-    window.open('https://mifosforge.jira.com/wiki/spaces/docs/pages/52035622/User+Manual', '_blank');
+    window.open(environment.helpUrl, '_blank');
   }
+
   /**
    * Popover function
    * @param template TemplateRef<any>.
    * @param target HTMLElement | ElementRef<any>.
-   * @param position String.
-   * @param backdrop Boolean.
    */
   showPopover(template: TemplateRef<any>, target: ElementRef<any> | HTMLElement): void {
     if (!target) {
@@ -177,52 +182,6 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
   }
 
   /**
-   * Open Configuration Wizard Dialog
-   */
-  openDialog() {
-    const configWizardRef = this.dialog.open(ConfigurationWizardComponent, {});
-
-    configWizardRef.afterClosed().subscribe((response: { show: number } | undefined) => {
-      if (!response) {
-        return;
-      }
-
-      switch (response.show) {
-        case 1:
-          this.configurationWizardService.showToolbar = true;
-          this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-          this.router.onSameUrlNavigation = 'reload';
-          this.router.navigate(['/home']);
-          break;
-        case 2:
-          this.configurationWizardService.showCreateOffice = true;
-          this.router.navigate(['/organization']);
-          break;
-        case 3:
-          this.configurationWizardService.showDatatables = true;
-          this.router.navigate(['/system']);
-          break;
-        case 4:
-          this.configurationWizardService.showChartofAccounts = true;
-          this.router.navigate(['/accounting']);
-          break;
-        case 5:
-          this.configurationWizardService.showCharges = true;
-          this.router.navigate(['/products']);
-          break;
-        case 6:
-          this.configurationWizardService.showManageFunds = true;
-          this.router.navigate(['/organization']);
-          break;
-        case 0:
-          break;
-        default:
-          break;
-      }
-    });
-  }
-
-  /**
    * To show popovers
    */
   ngAfterViewInit() {
@@ -236,7 +195,7 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
       this.configurationWizardService.showSideNav === true ||
       this.configurationWizardService.showSideNavChartofAccounts === true
     ) {
-      this.toggleSidenavCollapse();
+      this.collapse.emit(false);
     }
 
     if (this.configurationWizardService.showToolbarAdmin === true) {
@@ -244,9 +203,5 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
         this.showPopover(this.templateAppMenu, this.appMenu.nativeElement);
       });
     }
-  }
-
-  navigateMenu(routePath: string): void {
-    this.router.navigate([routePath]);
   }
 }

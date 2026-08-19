@@ -59,11 +59,19 @@ import { AuthService } from './zitadel/auth.service';
 import { environment } from '../environments/environment';
 import { CallbackComponent } from './zitadel/callback/callback.component';
 import { OAuthModule } from 'angular-oauth2-oidc';
+import { LucideAngularModule } from 'lucide-angular';
+import { AWERAXE_ICONS } from './shared/icons/lucide-icons';
 
 export class CustomMissingTranslationHandler implements MissingTranslationHandler {
+  /**
+   * A key with no entry in the active locale falls back to its own last
+   * segment, which is authored in English. Without this an untranslated locale
+   * renders "labels.menus.Standing Instructions" on the ribbon rather than
+   * "Standing Instructions". Matching the section prefix rather than splitting
+   * on the last dot keeps keys that end in punctuation intact.
+   */
   handle(params: MissingTranslationHandlerParams): string {
-    // Remove the 'labels.catalogs.' prefix and return the fallback value
-    return params.key.replace('labels.catalogs.', '');
+    return (params.key ?? '').replace(/^(labels|tooltips|errors)\.[a-zA-Z]+\./, '');
   }
 }
 
@@ -122,7 +130,10 @@ export function HttpLoaderFactory(http: HttpClient) {
     AppRoutingModule,
     NotFoundComponent,
     CallbackComponent,
-    OAuthModule.forRoot()
+    OAuthModule.forRoot(),
+    // Registers the Lucide subset the console chrome draws; see
+    // shared/icons/lucide-icons.ts for why the set is picked rather than whole.
+    LucideAngularModule.pick(AWERAXE_ICONS)
   ],
   providers: [
     DatePipe,

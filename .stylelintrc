@@ -7,11 +7,18 @@
     "font-family-name-quotes": "always-where-recommended",
     "font-family-no-missing-generic-family-keyword": [
       true,
-      { "ignoreFontFamilies": ["FontAwesome"] }],
+      {
+        "ignoreFontFamilies": [
+          "FontAwesome"
+        ]
+      }
+    ],
     "function-url-quotes": [
       "always",
       {
-        "except": ["empty"]
+        "except": [
+          "empty"
+        ]
       }
     ],
     "selector-attribute-quotes": "always",
@@ -23,7 +30,12 @@
     "at-rule-no-unknown": null,
     "scss/at-rule-no-unknown": [
       true,
-      { "ignoreAtRules": ["tailwind"] }],
+      {
+        "ignoreAtRules": [
+          "tailwind"
+        ]
+      }
+    ],
     "media-feature-name-no-vendor-prefix": true,
     "property-no-vendor-prefix": true,
     "selector-no-vendor-prefix": true,
@@ -35,7 +47,9 @@
     "selector-no-qualifying-type": [
       true,
       {
-        "ignore": ["class"]
+        "ignore": [
+          "class"
+        ]
       }
     ],
     "selector-max-universal": 0,
@@ -45,6 +59,7 @@
         "ignoreTypes": [
           "/^mat/",
           "/^mifosx/",
+          "lucide-icon",
           "fa-icon",
           "ng-template"
         ]
@@ -53,7 +68,9 @@
     "selector-pseudo-element-no-unknown": [
       true,
       {
-        "ignorePseudoElements": ["ng-deep"]
+        "ignorePseudoElements": [
+          "ng-deep"
+        ]
       }
     ],
     "unit-allowed-list": [
@@ -65,7 +82,8 @@
       "vh",
       "deg",
       "s",
-      "ms"
+      "ms",
+      "fr"
     ]
   }
 }

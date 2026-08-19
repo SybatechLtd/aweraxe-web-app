@@ -1,29 +1,24 @@
-<nav class="breadcrumb-wrapper">
-  <ul class="breadcrumb">
-    <span #breadcrumb class="breadcrumb-title">{{ getTranslate(breadcrumbs[breadcrumbs?.length - 1].label) }}</span>
-    @if (breadcrumbs.length - 1 !== 0) {
-      <span class="separator">
-        @for (breadcrumb of breadcrumbs; track breadcrumb; let last = $last) {
-          <li class="breadcrumb-label">
-            @if (!last) {
-              <span class="breadcrumb-link">
-                @if (breadcrumb.url) {
-                  <a [routerLink]="breadcrumb.url">{{ getTranslate(breadcrumb.label) }}</a>
-                }
-                @if (!breadcrumb.url) {
-                  <span>{{ getTranslate(breadcrumb.label) }}</span>
-                }
-              </span>
-            }
-            @if (last) {
-              <span>{{ getTranslate(breadcrumb.label) }}</span>
-            }
-          </li>
+<!-- Page head.
+
+     Board 3 puts the trail above the title, both sitting directly on the mica
+     with a hairline under them -- the head is not part of the content card, so
+     the card can be exactly as tall as its contents. -->
+<header class="awer-page-head">
+  @if (crumbs.length) {
+    <nav class="awer-crumbs" [attr.aria-label]="'labels.menus.Breadcrumbs' | translate">
+      @for (crumb of crumbs; track $index) {
+        @if (crumb.url) {
+          <a [routerLink]="crumb.url">{{ getTranslate(crumb.label) }}</a>
+        } @else {
+          <span>{{ getTranslate(crumb.label) }}</span>
         }
-      </span>
-    }
-  </ul>
-</nav>
+        <lucide-icon name="chevron-right" [size]="14"></lucide-icon>
+      }
+      <span class="awer-crumb-current">{{ title }}</span>
+    </nav>
+  }
+  <h1 #breadcrumb class="awer-page-title">{{ title }}</h1>
+</header>
 
 <ng-template #templateBreadcrumb let-popover="popover">
   <h2>{{ 'labels.menus.Breadcrumbs' | translate }}</h2>

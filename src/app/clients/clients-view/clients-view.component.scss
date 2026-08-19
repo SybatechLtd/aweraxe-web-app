@@ -1,37 +1,177 @@
-.account-card {
-  .header {
-    .profile-image-container {
-      .client-image-button {
-        min-width: 26px;
-        padding: 0 6px;
-        margin: 4px;
-        line-height: 25px;
-      }
+/* Client detail — board 3, "Screen — Client detail".
 
-      .signature {
-        color: white;
-        text-align: center;
-        margin: 0;
-        padding: 2%;
+   The identity band sits on the ambient with the pivot strip; only the tab
+   body and the properties pane are a sheet. The shared parts of this
+   language -- the header padding, the pivots, the fact typography -- live in
+   theme/_content.scss, which reaches all seven record views. What is here is
+   what only the client screen has: the avatar tile, the identity row, and
+   the pane. */
 
-        &:hover {
-          cursor: pointer;
-        }
-      }
-    }
+.awer-record-avatar {
+  display: flex;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--brand-100);
+}
+
+.awer-record-avatar .profile-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.awer-record-avatar__initials {
+  color: var(--brand-on);
+  font: 500 20px/1 var(--font-body);
+}
+
+.awer-record-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.awer-record-title {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font: 700 28px/1.25 var(--font-body);
+  letter-spacing: -0.2px;
+}
+
+/* One line that places the record: account, legal form, office. Interpuncts
+   are drawn rather than typed so an absent legal form does not leave a
+   dangling separator. */
+.awer-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 3px 0 0;
+  color: var(--muted);
+  font: var(--text-body);
+  gap: 6px;
+}
+
+.awer-record-meta > span + span::before {
+  margin-right: 6px;
+  content: '·';
+}
+
+.awer-record-spacer {
+  flex: 1 1 auto;
+}
+
+/* The split. Board 3 draws the body and the pane as one sheet with a rule
+   between them, so the facts read as part of the record rather than as a
+   second card parked beside it. */
+.awer-record-split {
+  display: flex;
+  min-height: 0;
+  align-items: stretch;
+  overflow: hidden;
+  border: var(--hairline) solid var(--glass-rim);
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+}
+
+.awer-record-split .mat-mdc-tab-nav-panel {
+  min-width: 0;
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.awer-props {
+  display: flex;
+  width: var(--w-properties-pane);
+  flex: 0 0 var(--w-properties-pane);
+  flex-direction: column;
+  border-left: var(--hairline) solid var(--stroke-strong);
+  background: var(--surface-alt);
+}
+
+.awer-props__head {
+  display: flex;
+  height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 20px;
+  border-bottom: var(--hairline) solid var(--stroke-strong);
+  gap: 8px;
+}
+
+.awer-props__title {
+  flex: 1 1 auto;
+  color: var(--muted);
+  font: 500 11.5px/1.4 var(--font-body);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.awer-props__edit {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  color: var(--brand-100);
+
+  &:hover {
+    background: var(--brand-20);
   }
 }
 
-.account-overview {
-  color: white;
-  min-width: 85%;
-  margin-left: 10px;
+.awer-props__list {
+  padding: 6px 0;
+  margin: 0;
 }
 
-.make-flex {
+.awer-prop {
   display: flex;
+  flex-direction: column;
+  padding: 8px 20px;
+  gap: 3px;
 }
 
-.mat-card-title-group {
-  width: 100%;
+.awer-prop dt {
+  color: var(--muted);
+  font: 400 12px/1.4 var(--font-body);
+}
+
+.awer-prop dd {
+  margin: 0;
+  color: var(--ink);
+  font: 500 14px/1.35 var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+/* An absent fact is a fact, not a blank: it is set at meta weight so the
+   column of values still scans. */
+.awer-prop__empty {
+  color: var(--muted);
+}
+
+@media (width <= 1199px) {
+  .awer-record-split {
+    flex-direction: column;
+  }
+
+  .awer-props {
+    width: auto;
+    flex: 0 0 auto;
+    border-top: var(--hairline) solid var(--stroke-strong);
+    border-left: 0;
+  }
 }

@@ -1,170 +1,56 @@
+<!-- Client detail — board 3, "Screen — Client detail".
+
+     The screen used to open with a full-bleed brand card: a photo, the name
+     in white on blue prefixed with the words "Client Name :", and ten facts
+     laid out as two HTML tables inside the card's subtitle. Board 3 keeps
+     the identity and moves the facts: what stays here is who this is —
+     avatar, name, status, and the one line that places the record — and
+     everything else becomes the properties pane on the right, where it is
+     visible from every tab instead of scrolling away with the header. -->
 <mat-card class="account-card">
-  <mat-card-header class="header layout-column">
+  <mat-card-header class="header">
     <mat-card-title-group class="header-title-group">
-      <div class="profile-image-container">
-        <div>
-          <img
-            mat-card-md-image
-            class="profile-image"
-            [src]="clientImage ? clientImage : 'assets/images/user_placeholder.png'"
-          />
-        </div>
-        <div class="m-b-5 flex-center">
-          <button
-            class="client-image-button"
-            mat-raised-button
-            (click)="doAction('Upload Image')"
-            matTooltip="{{ 'tooltips.Upload Image' | translate }}"
-            *mifosxHasPermission="'CREATE_CLIENTIMAGE'"
-          >
-            <i class="fa fa-upload"></i>
-          </button>
-          <button
-            class="client-image-button"
-            mat-raised-button
-            (click)="doAction('Capture Image')"
-            matTooltip="{{ 'tooltips.Capture Image' | translate }}"
-            *mifosxHasPermission="'CREATE_CLIENTIMAGE'"
-          >
-            <i class="fa fa-camera"></i>
-          </button>
-          <button
-            class="client-image-button"
-            mat-raised-button
-            (click)="doAction('Delete Image')"
-            matTooltip="{{ 'tooltips.Delete Image' | translate }}"
-            *mifosxHasPermission="'DELETE_CLIENTIMAGE'"
-          >
-            <i class="fa fa-trash"></i>
-          </button>
-          <br />
-        </div>
-        <p (click)="doAction('View Signature')" class="signature">{{ 'labels.inputs.View Signature' | translate }}</p>
+      <!-- The client's own photo when there is one; their initials when there
+           is not. The old placeholder was a black silhouette, which says
+           nothing and reads as a missing asset. -->
+      <div class="awer-record-avatar">
+        @if (clientImage) {
+          <img class="profile-image" [src]="clientImage" alt="" />
+        } @else {
+          <span class="awer-record-avatar__initials">{{ initials }}</span>
+        }
       </div>
 
-      <div class="mat-typography account-card-title">
-        <mat-card-title class="make-flex content">
-          <h3 class="flex-95">
-            <i
-              class="fa fa-stop"
-              [ngClass]="clientViewData.status.code | statusLookup"
-              matTooltip="{{ 'labels.status.' + clientViewData.status.value | translate }}"
-            ></i>
-            <b>{{ 'labels.inputs.Client Name' | translate }} :</b
-            ><mifosx-entity-name entityName="{{ clientViewData.displayName }}"></mifosx-entity-name>
-          </h3>
-          <div class="flex-5 align-end-center">
-            <button mat-icon-button [matMenuTriggerFor]="clientMenu" aria-label="Client actions" yPosition="below">
-              <mat-icon matListIcon class="actions-menu">
-                <fa-icon icon="bars" size="sm"></fa-icon>
-              </mat-icon>
-            </button>
-          </div>
-        </mat-card-title>
+      <div class="account-card-title">
+        <div class="awer-record-name">
+          <h2 class="awer-record-title">
+            <mifosx-entity-name entityName="{{ clientViewData.displayName }}"></mifosx-entity-name>
+          </h2>
+          <span class="awer-token" [ngClass]="clientViewData.status.code | statusLookup">
+            <fa-icon icon="stop"></fa-icon>
+            <span class="status">{{ 'labels.status.' + clientViewData.status.value | translate }}</span>
+          </span>
+        </div>
 
-        <mat-card-subtitle>
-          <div class="layout-row responsive-column">
-            <div class="flex-50">
-              <table class="account-overview">
-                <tbody>
-                  <tr>
-                    <td>
-                      <b>{{ 'labels.inputs.Office' | translate }}</b>
-                    </td>
-                    <td><mifosx-entity-name entityName="{{ clientViewData.officeName }}"></mifosx-entity-name></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <b>{{ 'labels.inputs.Client' | translate }}</b>
-                    </td>
-                    <td><mifosx-account-number accountNo="{{ clientViewData.accountNo }}"></mifosx-account-number></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <b>{{ 'labels.inputs.External Id' | translate }}</b>
-                    </td>
-                    <td>
-                      <mifosx-external-identifier
-                        externalId="{{ clientViewData.externalId }}"
-                        completed="true"
-                      ></mifosx-external-identifier>
-                    </td>
-                  </tr>
-                  @if (clientViewData.activationDate) {
-                    <tr>
-                      <td>
-                        <b>{{ 'labels.inputs.Activation Date' | translate }}</b>
-                      </td>
-                      <td>{{ clientViewData.activationDate | dateFormat }}</td>
-                    </tr>
-                  }
-                  <tr>
-                    <td>
-                      <b>{{ 'labels.inputs.Staff' | translate }}</b>
-                    </td>
-                    @if (clientViewData.staffName) {
-                      <td>{{ clientViewData.staffName }}</td>
-                    }
-                    @if (!clientViewData.staffName) {
-                      <td>{{ 'labels.inputs.Unassigned' | translate }}</td>
-                    }
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="flex-50">
-              <table class="account-overview">
-                <tbody>
-                  @if (clientViewData.groups.length > 0) {
-                    <tr>
-                      <td>
-                        <b>{{ 'labels.inputs.Member Of' | translate }}</b>
-                      </td>
-                      <td>
-                        @for (group of clientViewData.groups; track group) {
-                          <span>
-                            <span class="m-r-3">{{ group.name }}</span>
-                          </span>
-                        }
-                      </td>
-                    </tr>
-                  }
-                  @if (clientViewData.clientType) {
-                    <tr>
-                      <td>
-                        <b>{{ 'labels.inputs.Client Type' | translate }}</b>
-                      </td>
-                      <td>{{ clientViewData.clientType.name }}</td>
-                    </tr>
-                  }
-                  <tr>
-                    <td>
-                      <b>{{ 'labels.inputs.Mobile Number' | translate }}</b>
-                    </td>
-                    <td>
-                      <mifosx-external-identifier
-                        externalId="{{ clientViewData.mobileNo }}"
-                        completed="true"
-                      ></mifosx-external-identifier>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <b>{{ 'labels.inputs.Email' | translate }}</b>
-                    </td>
-                    <td>
-                      <mifosx-external-identifier
-                        externalId="{{ clientViewData.emailAddress }}"
-                        completed="true"
-                      ></mifosx-external-identifier>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </mat-card-subtitle>
+        <p class="awer-record-meta">
+          <span>
+            {{ 'labels.inputs.Account' | translate }}
+            <mifosx-account-number accountNo="{{ clientViewData.accountNo }}"></mifosx-account-number>
+          </span>
+          @if (clientViewData.legalForm) {
+            <span>{{ clientViewData.legalForm.value }}</span>
+          }
+          <span>{{ clientViewData.officeName }}</span>
+        </p>
       </div>
+
+      <span class="awer-record-spacer"></span>
+
+      <button mat-icon-button [matMenuTriggerFor]="clientMenu" aria-label="Client actions" yPosition="below">
+        <mat-icon matListIcon class="actions-menu">
+          <fa-icon icon="bars" size="sm"></fa-icon>
+        </mat-icon>
+      </button>
 
       <mat-menu #clientMenu="matMenu">
         <button mat-menu-item [routerLink]="['edit']" *mifosxHasPermission="'UPDATE_CLIENT'">
@@ -328,6 +214,18 @@
         >
           {{ 'labels.buttons.Update Default Savings' | translate }}
         </button>
+        <button mat-menu-item (click)="doAction('Upload Image')" *mifosxHasPermission="'CREATE_CLIENTIMAGE'">
+          {{ 'labels.buttons.Upload Image' | translate }}
+        </button>
+        <button mat-menu-item (click)="doAction('Capture Image')" *mifosxHasPermission="'CREATE_CLIENTIMAGE'">
+          {{ 'labels.buttons.Capture Image' | translate }}
+        </button>
+        <button mat-menu-item (click)="doAction('Delete Image')" *mifosxHasPermission="'DELETE_CLIENTIMAGE'">
+          {{ 'labels.buttons.Delete Image' | translate }}
+        </button>
+        <button mat-menu-item (click)="doAction('View Signature')">
+          {{ 'labels.buttons.View Signature' | translate }}
+        </button>
         <button mat-menu-item (click)="doAction('Upload Signature')" *mifosxHasPermission="'CREATE_CLIENTIMAGE'">
           {{ 'labels.buttons.Upload Signature' | translate }}
         </button>
@@ -360,7 +258,7 @@
   </mat-card-header>
 
   <mat-card-content>
-    <nav mat-tab-nav-bar class="navigation-tabs" [tabPanel]="tabPanel">
+    <nav mat-tab-nav-bar class="navigation-tabs" [mat-stretch-tabs]="false" [tabPanel]="tabPanel">
       <a
         mat-tab-link
         [routerLink]="['./general']"
@@ -431,8 +329,121 @@
         </a>
       }
     </nav>
-    <mat-tab-nav-panel #tabPanel>
-      <router-outlet></router-outlet>
-    </mat-tab-nav-panel>
+    <!-- The split: the tab body and the properties pane read as one sheet, so
+         the facts sit beside the record rather than above it. -->
+    <div class="awer-record-split">
+      <mat-tab-nav-panel #tabPanel>
+        <router-outlet></router-outlet>
+      </mat-tab-nav-panel>
+
+      <aside class="awer-props">
+        <div class="awer-props__head">
+          <span class="awer-props__title">{{ 'labels.heading.Client details' | translate }}</span>
+          <a
+            class="awer-props__edit"
+            [routerLink]="['edit']"
+            *mifosxHasPermission="'UPDATE_CLIENT'"
+            [attr.aria-label]="'labels.buttons.Edit' | translate"
+            matTooltip="{{ 'labels.buttons.Edit' | translate }}"
+          >
+            <lucide-icon name="pencil" [size]="16"></lucide-icon>
+          </a>
+        </div>
+
+        <dl class="awer-props__list">
+          <div class="awer-prop">
+            <dt>{{ 'labels.inputs.Office' | translate }}</dt>
+            <dd>{{ clientViewData.officeName }}</dd>
+          </div>
+
+          @if (clientViewData.legalForm) {
+            <div class="awer-prop">
+              <dt>{{ 'labels.inputs.Legal Form' | translate }}</dt>
+              <dd>{{ clientViewData.legalForm.value }}</dd>
+            </div>
+          }
+
+          @if (clientViewData.clientType) {
+            <div class="awer-prop">
+              <dt>{{ 'labels.inputs.Client Type' | translate }}</dt>
+              <dd>{{ clientViewData.clientType.name }}</dd>
+            </div>
+          }
+
+          <!-- A label with nothing under it is worse than no row: the pane is
+               a list of what is known about this client, so unset facts are
+               left out rather than rendered blank. -->
+          @if (clientViewData.externalId) {
+            <div class="awer-prop">
+              <dt>{{ 'labels.inputs.External Id' | translate }}</dt>
+              <dd>
+                <mifosx-external-identifier
+                  externalId="{{ clientViewData.externalId }}"
+                  completed="true"
+                ></mifosx-external-identifier>
+              </dd>
+            </div>
+          }
+
+          @if (clientViewData.mobileNo) {
+            <div class="awer-prop">
+              <dt>{{ 'labels.inputs.Mobile Number' | translate }}</dt>
+              <dd>
+                <mifosx-external-identifier
+                  externalId="{{ clientViewData.mobileNo }}"
+                  completed="true"
+                ></mifosx-external-identifier>
+              </dd>
+            </div>
+          }
+
+          @if (clientViewData.emailAddress) {
+            <div class="awer-prop">
+              <dt>{{ 'labels.inputs.Email' | translate }}</dt>
+              <dd>
+                <mifosx-external-identifier
+                  externalId="{{ clientViewData.emailAddress }}"
+                  completed="true"
+                ></mifosx-external-identifier>
+              </dd>
+            </div>
+          }
+
+          @if (clientViewData.activationDate) {
+            <div class="awer-prop">
+              <dt>{{ 'labels.inputs.Activation Date' | translate }}</dt>
+              <dd>{{ clientViewData.activationDate | dateFormat }}</dd>
+            </div>
+          }
+
+          @if (clientViewData.timeline?.submittedOnDate) {
+            <div class="awer-prop">
+              <dt>{{ 'labels.inputs.Submitted On' | translate }}</dt>
+              <dd>{{ clientViewData.timeline.submittedOnDate | dateFormat }}</dd>
+            </div>
+          }
+
+          <div class="awer-prop">
+            <dt>{{ 'labels.inputs.Staff' | translate }}</dt>
+            @if (clientViewData.staffName) {
+              <dd>{{ clientViewData.staffName }}</dd>
+            } @else {
+              <dd class="awer-prop__empty">{{ 'labels.inputs.Unassigned' | translate }}</dd>
+            }
+          </div>
+
+          @if (clientViewData.groups.length > 0) {
+            <div class="awer-prop">
+              <dt>{{ 'labels.inputs.Member Of' | translate }}</dt>
+              <dd>
+                @for (group of clientViewData.groups; track group) {
+                  <span class="m-r-3">{{ group.name }}</span>
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      </aside>
+    </div>
   </mat-card-content>
 </mat-card>

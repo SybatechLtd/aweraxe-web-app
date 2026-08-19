@@ -1,27 +1,31 @@
 /** Angular Imports */
-import { Component, OnInit, Input, TemplateRef, ElementRef, ViewChild, AfterViewInit, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  TemplateRef,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  inject
+} from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-
-/** Custom Components */
-import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
 
 /** Custom Services */
 import { AuthenticationService } from '../../authentication/authentication.service';
 import { PopoverService } from '../../../configuration-wizard/popover/popover.service';
+import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
 import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
 
 /** Custom Imports */
 import { frequentActivities } from './frequent-activities';
 import { SettingsService } from 'app/settings/settings.service';
-import { NgClass } from '@angular/common';
-import { MatIconButton, MatButton } from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatDivider } from '@angular/material/divider';
-import { MatNavList, MatListItem } from '@angular/material/list';
-import { MatIcon } from '@angular/material/icon';
-import { MatLine } from '@angular/material/grid-list';
+import { LucideAngularModule } from 'lucide-angular';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 import { catchError, finalize, of, take } from 'rxjs';
@@ -35,30 +39,24 @@ import { catchError, finalize, of, take } from 'rxjs';
   styleUrls: ['./sidenav.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    NgClass,
-    MatIconButton,
+    MatButton,
     MatTooltip,
-    FaIconComponent,
-    MatDivider,
-    MatNavList,
-    MatListItem,
     RouterLinkActive,
-    MatIcon,
-    MatLine
+    LucideAngularModule
   ]
 })
 export class SidenavComponent implements OnInit, AfterViewInit {
   private router = inject(Router);
-  dialog = inject(MatDialog);
   private authenticationService = inject(AuthenticationService);
   private settingsService = inject(SettingsService);
-  private configurationWizardService = inject(ConfigurationWizardService);
+  configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
+  private dialog = inject(MatDialog);
 
   /** True if sidenav is in collapsed state. */
   @Input() sidenavCollapsed: boolean;
-  /** Tooltip position */
-  tooltipPosition = 'after';
+  /** Raised by the pane header's chevron; the shell owns the state. */
+  @Output() toggleCollapse = new EventEmitter<void>();
   /** Username of authenticated user. */
   username: string;
   /** Array of all user activities */
@@ -79,7 +77,6 @@ export class SidenavComponent implements OnInit, AfterViewInit {
 
   /**
    * @param {Router} router Router for navigation.
-   * @param {MatDialog} dialog Mat Dialog
    * @param {AuthenticationService} authenticationService Authentication Service.
    * @param {SettingsService} settingsService Settings Service.
    * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
@@ -102,6 +99,12 @@ export class SidenavComponent implements OnInit, AfterViewInit {
    * Logs out the authenticated user and redirects to login page.
    * Uses unified AuthenticationService which handles both OAuth2 and OIDC logout.
    */
+  /** The drawer carried Keyboard Shortcuts as a row; it opens the same dialog
+   *  the ribbon's View and Help tabs open. */
+  openKeyboardShortcuts() {
+    this.dialog.open(KeyboardShortcutsDialogComponent);
+  }
+
   logout() {
     this.authenticationService
       .logout()
@@ -111,21 +114,6 @@ export class SidenavComponent implements OnInit, AfterViewInit {
         finalize(() => this.router.navigate(['/login'], { replaceUrl: true }))
       )
       .subscribe();
-  }
-
-  /**
-   * Opens Mifos JIRA Wiki page.
-   */
-  help() {
-    window.open('https://mifosforge.jira.com/wiki/spaces/docs/pages/52035622/User+Manual', '_blank');
-  }
-
-  /**
-   * Opens Keyboard shortcuts dialog.
-   */
-  showKeyboardShortcuts() {
-    const dialogRef = this.dialog.open(KeyboardShortcutsDialogComponent);
-    dialogRef.afterClosed().subscribe((response: any) => {});
   }
 
   /**
@@ -250,6 +238,18 @@ export class SidenavComponent implements OnInit, AfterViewInit {
     this.router.routeReuseStrategy.shouldReuseRoute = () => false;
     this.router.onSameUrlNavigation = 'reload';
     this.router.navigate(['/home']);
+  }
+
+  /** Up to two letters for the pane's identity block. */
+  get initials(): string {
+    const parts = (this.username || '').split(/[\s._-]+/).filter(Boolean);
+    if (parts.length === 0) {
+      return '\u2014';
+    }
+    if (parts.length === 1) {
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+    return (parts[0][0] + parts[1][0]).toUpperCase();
   }
 
   get tenantIdentifier(): string {

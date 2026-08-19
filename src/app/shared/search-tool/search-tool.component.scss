@@ -1,37 +1,69 @@
-.search-bar {
-  .search {
-    max-width: 500px;
-    width: 100%;
-    font-size: 1rem;
-    color: white;
-  }
+/* The search field is masthead chrome, so it is painted in the brand's pressed
+   step rather than given the opaque white every content form field gets. Plain
+   input and select elements are used deliberately: a Material form field would
+   drag its own container, label and underline onto a 38px bar. */
 
-  .resource {
-    min-width: 100px;
-    max-width: 100px;
-    width: 100%;
-    font-size: 1rem;
-    color: white;
-    padding-left: 5px;
-  }
+:host {
+  display: block;
+  width: 100%;
 }
 
-.search-icon {
-  margin-left: 1rem;
+.awer-search {
   display: flex;
+  gap: 9px;
   align-items: center;
+  height: 38px;
+  padding: 0 13px;
+  background: var(--brand-140);
+  border: var(--hairline) solid var(--brand-140);
+  border-radius: 3px;
+
+  &:focus-within {
+    border-color: var(--glass-rim);
+  }
+
+  lucide-icon {
+    display: block;
+    flex: 0 0 auto;
+    color: rgb(255 255 255 / 72%);
+  }
 }
 
-.mat-mdc-floating-label,
-mat-form-field input {
-  color: white !important;
-  height: 16px;
-  transition: height ease-in-out 400ms;
+.awer-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  outline: none;
+
+  &::placeholder {
+    color: rgb(255 255 255 / 72%);
+  }
+
+  /* Safari draws its own clear affordance in the wrong colour. */
+  &::-webkit-search-cancel-button {
+    filter: invert(100%);
+  }
 }
 
-mat-form-field input:focus {
-  color: white !important;
-  background-color: transparent;
-  height: 16px;
-  transition: height ease-in-out 400ms;
+.awer-search-resource {
+  flex: 0 0 auto;
+  max-width: 120px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: rgb(255 255 255 / 88%);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-left: var(--hairline) solid rgb(255 255 255 / 24%);
+  outline: none;
+  padding-left: 9px;
+
+  option {
+    color: var(--ink);
+    background: var(--surface);
+  }
 }

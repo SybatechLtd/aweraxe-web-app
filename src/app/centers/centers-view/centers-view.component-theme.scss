@@ -1,13 +1,17 @@
 @use '@angular/material' as mat;
 @use 'sass:map';
 
+/* The header used to be painted in the primary colour here. The console
+   gives every record view its identity band in theme/_content.scss, where
+   the brand stays in the masthead rather than being restated behind the
+   record's own facts. */
 @mixin centers-view-component-theme($theme) {
   $primary: map.get($theme, primary);
 
   mifosx-centers-view {
     .center-card {
       .header {
-        background-color: mat.m2-get-color-from-palette($primary, 500);
+        background-color: transparent;
       }
     }
   }

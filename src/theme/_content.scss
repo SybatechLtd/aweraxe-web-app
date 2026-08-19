@@ -1,109 +1,220 @@
 @use '@angular/material' as mat;
 @use 'sass:map';
 
+/* Record views — the seven detail screens (client, group, centre, loan,
+   savings, shares, fixed and recurring deposit).
+
+   Board 3's client detail replaces the full-bleed brand card these all
+   opened with. The brand belongs to the masthead; a record's own header is
+   the record, and painting it in the primary colour made every screen shout
+   the same thing while pushing the facts into white-on-blue at 14px. What
+   the header carries now is an identity: a square avatar tile, the name at
+   page-title weight, its status as a token, and the facts underneath in the
+   ordinary reading colours.
+
+   The header sits on the ambient rather than inside the sheet, the pivot
+   strip sits under it, and only the tab body is a sheet — so the sheet is
+   exactly the record being read, and moving between tabs does not redraw
+   the identity.
+
+   Only the client view is restructured in its template to Board 3's exact
+   layout, including the properties pane; the other six keep their markup and
+   inherit the language from here. */
+
 @mixin account-view-component-theme($theme) {
   $primary: map.get($theme, primary);
 
   mifosx-view-bulk-import {
     .cover {
-      background-color: white;
+      background-color: var(--surface);
       margin-top: 1%;
     }
   }
 
-  mifosx-clients {
-    .status {
-      color: black;
-    }
-  }
-
   mifosx-clients-view,
+  mifosx-groups-view,
   mifosx-centers-view,
   mifosx-fixed-deposit-account-view,
   mifosx-loans-view,
   mifosx-shares-account-view,
   mifosx-recurring-deposits-account-view,
   mifosx-savings-account-view {
-    .account-card {
-      margin: 0 auto;
-      max-width: 90rem;
-      width: 90%;
+    .account-card,
+    .group-card,
+    .center-card,
+    .shares-account-card {
+      display: flex;
+      max-width: none;
+      flex-direction: column;
       padding: 0;
+      border: 0;
+      border-radius: 0;
+      margin: 0;
+      background: transparent;
+      box-shadow: none;
+      gap: 12px;
 
       i,
       img:hover {
         cursor: pointer;
       }
 
+      /* The identity band. Board 3 pads it to the same 24px gutter the page
+         head above it uses, so the trail, the name and the first column of
+         the grid below all sit on one line. */
       .header {
-        background-color: mat.m2-get-color-from-palette($primary, 500);
-        padding: 1%;
+        display: block;
+        padding: 4px 24px 0;
+        background: transparent;
       }
 
       .header-title-group {
-        .account-card-title {
-          color: white;
-          width: 90%;
+        display: flex;
+        width: 100%;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .account-card-title {
+        min-width: 0;
+        flex: 1 1 auto;
+        color: var(--ink);
+      }
+
+      .mat-mdc-card-title {
+        font: 700 28px/1.25 var(--font-body);
+        letter-spacing: -0.2px;
+      }
+
+      .mat-mdc-card-subtitle {
+        color: var(--body);
+      }
+
+      p {
+        color: var(--body);
+      }
+
+      /* The fact tables the six unconverted views still carry in their
+         header: keys are meta, values are content. */
+      .account-overview {
+        max-width: none;
+        border: 0;
+        border-collapse: collapse;
+        color: var(--ink);
+        font-size: 14px;
+
+        b {
+          font-weight: 400;
         }
 
-        p {
-          color: white;
+        td {
+          padding: 3px 18px 3px 0;
+          color: var(--ink);
+          vertical-align: top;
         }
 
-        .account-overview {
-          border: none;
-          max-width: 240px;
-          font-size: 14px;
+        td:first-child {
+          color: var(--muted);
+          font-size: 12.5px;
+          white-space: nowrap;
+        }
 
-          tr:nth-child(even) {
-            background-color: transparent;
-          }
+        tr:nth-child(even) {
+          background-color: transparent;
         }
       }
 
+      /* A square tile, like every other surface in the console. */
       .profile-image-container {
-        margin: 1%;
+        flex: 0 0 auto;
+        margin: 0;
 
         .profile-image {
+          width: 52px;
+          height: 52px;
+          border-radius: var(--radius-control);
           object-fit: cover;
-          border-radius: 20px;
         }
 
         .signature {
-          background-color: mat.m2-get-color-from-palette($primary, 500);
+          padding: 0;
+          margin: 2px 0 0;
+          background: transparent;
+          color: var(--brand-100);
+          font-size: 12px;
+          text-align: center;
         }
       }
 
-      .account-actions {
-        align-self: flex-end;
-        margin: 0 1%;
-
-        i {
-          margin-bottom: 2px;
-          margin-right: 4px;
-        }
+      /* Image capture is a rare command on a common screen: it stays, but at
+         affordance weight rather than as three raised slabs. */
+      .client-image-button {
+        min-width: 26px;
+        height: 24px;
+        padding: 0 6px;
+        border: 0;
+        margin: 4px 2px 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--muted);
+        line-height: 24px;
       }
 
+      /* The pivot strip — 46px, brand underline, tinted when selected. It is
+         chrome sitting on the ambient above the sheet, so it takes no fill of
+         its own. */
       .navigation-tabs {
-        background-color: #f2f2f2;
+        padding: 0 6px;
+        border: 0;
+        background: transparent;
         overflow: auto;
       }
+    }
 
-      .content {
-        .savings-account-tables {
-          padding: 1%;
-          margin: 1%;
+    .mat-mdc-card-content {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      gap: 12px;
+    }
 
-          .table-headers {
-            margin: 0;
-            padding: 6px;
-          }
+    /* Material stretches nav-bar links to fill the strip. Board 3 sizes each
+       pivot to its label and packs them left, so a record with four tabs does
+       not spread them across 1,200px. */
+    .mat-mdc-tab-links {
+      justify-content: flex-start;
+    }
 
-          td {
-            padding: 3px;
-          }
-        }
-      }
+    .mat-mdc-tab-link {
+      height: 46px;
+      min-width: 0;
+      flex: 0 0 auto;
+      padding: 0 18px;
+      opacity: 1;
+      color: var(--body);
+      font: 400 14.5px/1.4 var(--font-body);
+      letter-spacing: normal;
+    }
+
+    .mat-mdc-tab-link.mdc-tab--active {
+      background: var(--select-tab);
+      color: var(--brand-100);
+      font-weight: 500;
+    }
+
+    .mdc-tab-indicator__content--underline {
+      border-top-width: 3px;
+      border-color: var(--brand-100);
+    }
+
+    /* The sheet is the tab body alone. */
+    .mat-mdc-tab-nav-panel {
+      display: block;
+      padding: 0;
+      border: var(--hairline) solid var(--glass-rim);
+      border-radius: var(--radius-sheet);
+      background: var(--surface);
+      box-shadow: var(--shadow-sheet);
     }
   }
 }

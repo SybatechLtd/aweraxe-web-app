@@ -1,0 +1,90 @@
+<!-- Ribbon: one command surface for every screen.
+
+     The tab strip follows the section you are in. Clicking the tab you are
+     already on collapses the body, which is how Office behaves and what makes
+     the ribbon affordable on a short window. -->
+<div class="awer-ribbon" [class.awer-ribbon--collapsed]="collapsed">
+  <div class="awer-ribbon-tabs" role="tablist">
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        role="tab"
+        class="awer-ribbon-tab"
+        [class.awer-ribbon-tab--backstage]="tab.backstage"
+        [class.awer-ribbon-tab--active]="tab.id === activeTabId && !tab.backstage"
+        [attr.aria-selected]="tab.id === activeTabId"
+        (click)="selectTab(tab)"
+      >
+        {{ tab.label | translate }}
+      </button>
+    }
+  </div>
+
+  @if (!collapsed) {
+    <div class="awer-ribbon-body">
+      @for (group of groups; track group.caption; let firstGroup = $first) {
+        <div class="awer-ribbon-group">
+          <div class="awer-ribbon-items">
+            @for (slot of group.slots; track $index; let firstSlot = $first) {
+              @if (slot.kind === 'tile') {
+                @for (command of slot.commands; track command.label) {
+                  <ng-container
+                    *ngTemplateOutlet="tile; context: { $implicit: command, primary: firstGroup && firstSlot }"
+                  ></ng-container>
+                }
+              } @else {
+                <div class="awer-ribbon-stack">
+                  @for (command of slot.commands; track command.label) {
+                    <ng-container *ngTemplateOutlet="row; context: { $implicit: command }"></ng-container>
+                  }
+                </div>
+              }
+            }
+          </div>
+          <span class="awer-ribbon-caption">{{ group.caption | translate }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- A big tile: 30px icon over a wrapping label. -->
+<ng-template #tile let-command let-primary="primary">
+  @if (command.link) {
+    <a
+      class="awer-ribbon-tile"
+      [class.awer-ribbon-tile--primary]="primary"
+      [routerLink]="command.link"
+      [title]="command.label | translate"
+    >
+      <lucide-icon [name]="command.icon" [size]="30"></lucide-icon>
+      <span>{{ command.label | translate }}</span>
+    </a>
+  } @else {
+    <button
+      type="button"
+      class="awer-ribbon-tile"
+      [class.awer-ribbon-tile--primary]="primary"
+      [title]="command.label | translate"
+      (click)="run(command)"
+    >
+      <lucide-icon [name]="command.icon" [size]="30"></lucide-icon>
+      <span>{{ command.label | translate }}</span>
+    </button>
+  }
+</ng-template>
+
+<!-- A small row: 16px icon beside a single-line label. -->
+<ng-template #row let-command>
+  @if (command.link) {
+    <a class="awer-ribbon-row" [routerLink]="command.link" [title]="command.label | translate">
+      <lucide-icon [name]="command.icon" [size]="16"></lucide-icon>
+      <span>{{ command.label | translate }}</span>
+    </a>
+  } @else {
+    <button type="button" class="awer-ribbon-row" [title]="command.label | translate" (click)="run(command)">
+      <lucide-icon [name]="command.icon" [size]="16"></lucide-icon>
+      <span>{{ command.label | translate }}</span>
+    </button>
+  }
+</ng-template>

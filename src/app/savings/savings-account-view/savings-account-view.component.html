@@ -120,7 +120,7 @@
 
   <mat-card-content class="content">
     @if (isActive) {
-      <nav mat-tab-nav-bar class="navigation-tabs" [tabPanel]="tabPanel">
+      <nav mat-tab-nav-bar class="navigation-tabs" [mat-stretch-tabs]="false" [tabPanel]="tabPanel">
         <a
           mat-tab-link
           [routerLink]="['./general']"

@@ -1,0 +1,1705 @@
+/* ==========================================================================
+   AweraXe Console — surface language
+
+   Office's command model in a browser: a solid brand masthead, a navigation
+   pane, an inset content sheet floating on a tinted ambient, and a status bar.
+   Square corners, hairline strokes, no resting elevation, generous targets.
+
+   Colour, geometry and scale all resolve through the tokens in _tokens.scss,
+   so nothing here hard-codes a brand value.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Canvas — a real tinted field, not a whisper.
+
+   Backdrop blur is only visible over colour and edge detail; blur over a flat
+   fill looks identical to a flat fill. The mica mesh is what gives the
+   floating chrome something to actually frost.
+   -------------------------------------------------------------------------- */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image: var(--mica);
+  background-attachment: fixed;
+}
+
+/* Figures never set in DM Sans: it has no tabular-figure feature and draws "1"
+   44% narrower than "0", so ledger columns jitter. DM Mono is uniform. */
+.awer-numeric,
+.awer-amount,
+.awer-id {
+  font: var(--text-numeric);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.awer-amount {
+  display: block;
+  text-align: right;
+}
+
+.awer-overline {
+  font: var(--text-overline);
+  letter-spacing: var(--overline-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Lucide draws an inline <svg> inside its own element. Giving that element a
+   block box keeps every icon off the text baseline, and claims the slot
+   Material sizes for <mat-icon> in its flyouts. */
+lucide-icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.mat-mdc-menu-item lucide-icon {
+  margin-right: 12px;
+  color: var(--body);
+}
+
+/* --------------------------------------------------------------------------
+   2. Masthead — the brand bar. 56px, full-bleed, three blocks: the lockup,
+   one global search field, and the operator's own controls. Destinations are
+   the pane's job and commands are the ribbon's, so nothing navigational is
+   duplicated here.
+   -------------------------------------------------------------------------- */
+
+#mifosx-toolbar.mat-toolbar {
+  z-index: 100;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+  height: var(--h-masthead);
+  min-height: var(--h-masthead);
+  padding: 0 20px;
+  overflow: hidden;
+  font: var(--text-body);
+  color: #fff;
+  background: var(--masthead);
+  border-bottom: var(--hairline) solid var(--brand-140);
+  box-shadow: none;
+
+  .mat-mdc-icon-button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: #fff;
+    border-radius: var(--radius-control);
+
+    &:hover {
+      background: rgb(255 255 255 / 14%);
+    }
+  }
+
+  lucide-icon {
+    display: block;
+  }
+
+  .awer-brand {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 11px;
+    align-items: center;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+
+    /* The mark is never set below 20px: below that its ribbon strokes merge
+       and it reads as a blob. */
+    img {
+      display: block;
+      width: 28px;
+      height: 28px;
+    }
+
+    .awer-brand-name {
+      font-family: var(--font-body);
+      font-size: 15.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+  }
+
+  /* The handset control only exists while the pane is an overlay. Material's
+     icon button sets its own display, so this has to beat it rather than sit
+     alongside it. */
+  .awer-masthead-nav.mat-mdc-icon-button {
+    display: none;
+  }
+
+  @media (width <= 960px) {
+    .awer-masthead-nav.mat-mdc-icon-button {
+      display: inline-flex;
+    }
+
+    .awer-masthead-search {
+      max-width: none;
+    }
+
+    .awer-brand-name,
+    .awer-tenant,
+    .awer-account-name {
+      display: none;
+    }
+  }
+
+  .awer-masthead-search {
+    flex: 1 1 auto;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  .awer-masthead-right {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 10px;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .awer-masthead-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+  }
+
+  .awer-tenant {
+    font: var(--text-numeric);
+    color: rgb(255 255 255 / 72%);
+    white-space: nowrap;
+  }
+
+  /* Account chip: initials in a square, the name, and the flyout affordance. */
+  .awer-account {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 9px;
+    align-items: center;
+    height: 38px;
+    padding: 0 10px 0 6px;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #fff;
+    cursor: pointer;
+    background: rgb(255 255 255 / 20%);
+    border: 0;
+    border-radius: 3px;
+
+    &:hover {
+      background: rgb(255 255 255 / 30%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: -2px;
+    }
+
+    lucide-icon {
+      color: rgb(255 255 255 / 77%);
+    }
+  }
+
+  .awer-account-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--brand-100);
+    background: #fff;
+    border-radius: 3px;
+  }
+
+  .awer-account-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* The language flyout is a panel, not a bar control, so it keeps the ordinary
+   form-field treatment. */
+.awer-language-flyout {
+  padding: 8px 12px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Navigation pane — one navigation system, 256px, 44px items. The pane's
+   own layout lives in sidenav.component.scss; what stays here is the Material
+   plumbing it sits inside.
+
+   Material paints the sidenav container white and its content #fafafa, which
+   would cover the mica entirely. Both go transparent so the ambient shows and
+   the content sheet reads as floating on it -- without that, the frosted
+   chrome has nothing to frost and the glass disappears.
+   -------------------------------------------------------------------------- */
+
+/* Four bands: masthead, ribbon, working area, and the status bar inside it. */
+.awer-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#mifosx-shell-container {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  --mat-sidenav-container-background-color: transparent;
+  --mat-sidenav-content-background-color: transparent;
+
+  background: transparent;
+
+  /* Widths and heights are settled in shell.component.scss, which outranks
+     this sheet. What stays here is the pane's material. */
+  .sidebar-panel {
+    background: var(--acrylic-pane);
+    border-right: var(--hairline) solid var(--stroke-strong);
+    backdrop-filter: blur(var(--blur-pane));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Working column — page head on the ambient, content sheet under it, status
+   bar at the foot. The head is deliberately outside the sheet: the sheet is
+   the record, the head is where you are.
+   -------------------------------------------------------------------------- */
+
+.awer-main.mat-sidenav-content,
+.awer-main.mat-drawer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 0 var(--sheet-inset) var(--sheet-inset);
+  overflow: hidden;
+  background: transparent;
+}
+
+mifosx-content {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+  background: var(--surface);
+  border: var(--hairline) solid var(--glass-rim);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+}
+
+/* Board 3 anchors page bodies to the left edge of the working column, under
+   the page head. `.container` centred them in a 74rem column, which left a
+   form floating in the middle of the sheet with its breadcrumb far to the
+   left. Per-page max-widths still apply -- only the anchor changes. */
+.container {
+  width: 100%;
+  margin-right: auto;
+  margin-left: 0;
+}
+
+#push {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Status bar — server, tenant, build, business date. Operator facts belong
+   in Office's status bar, not scattered through the page body. It is inset
+   inside the working column rather than full-bleed, so the pane stays a
+   full-height surface.
+   -------------------------------------------------------------------------- */
+
+.awer-status-bar {
+  z-index: 90;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 18px;
+  align-items: center;
+  height: var(--h-status-bar);
+  padding: 0 24px;
+  overflow-x: auto;
+  font-size: 12px;
+  color: var(--body);
+  white-space: nowrap;
+  background: var(--acrylic-bar);
+  border: var(--hairline) solid var(--glass-rim);
+  border-radius: var(--radius-sheet);
+  backdrop-filter: blur(var(--blur-bar));
+
+  .awer-status-item {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .awer-status-label {
+    font: var(--text-overline);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: var(--overline-tracking);
+  }
+
+  .awer-status-value {
+    font: var(--text-numeric);
+    color: var(--ink);
+  }
+
+  .awer-status-spacer {
+    flex: 1 1 auto;
+  }
+
+  .awer-status-sig {
+    font-size: 11px;
+    color: var(--muted);
+  }
+}
+
+mifosx-footer {
+  display: block;
+  flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   6. Controls — 40px, 3px radius, 1px hairline. The Office language uses
+   stroke, not shadow, so resting controls carry no elevation.
+
+   The structural move: the field label leaves the box. Material's filled
+   field keeps the label inside and shrinks it into the container once the
+   field has a value, so an empty field and a filled one read differently and
+   the label competes with the value for one line. The console sets the label
+   above the control as a small heading that never moves, which is what lets a
+   form scan as a column of label/value pairs.
+
+   Material still owns the label element — it is repositioned, not replaced —
+   so the required marker, mat-error wiring and the aria-labelledby link all
+   survive untouched. This reaches every form in the app from one place: all
+   ~1450 fields inherit MAT_FORM_FIELD_DEFAULT_OPTIONS from shared/material
+   .module.ts, where floatLabel 'always' pins the label out of its in-box
+   state. No template edits, no per-form overrides.
+   -------------------------------------------------------------------------- */
+
+/* -- Buttons ------------------------------------------------------------- */
+
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-outlined-button,
+.mat-mdc-button {
+  height: var(--h-control);
+  padding: 0 20px;
+  border-radius: var(--radius-control) !important;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.mat-mdc-raised-button:not(:disabled) {
+  box-shadow: none !important;
+
+  &:hover {
+    box-shadow: none !important;
+  }
+}
+
+.mat-mdc-outlined-button:not(:disabled) {
+  border-color: var(--stroke-strong);
+}
+
+/* -- Form fields --------------------------------------------------------- */
+
+.mat-mdc-form-field {
+  /* Opaque white with a border that clears WCAG 1.4.11 (3.01:1), never a grey
+     wash: the filled appearance's container colour and underline both go. */
+  --mat-form-field-container-height: var(--h-control);
+  --mat-form-field-container-vertical-padding: 10px;
+  --mat-form-field-filled-with-label-container-padding-top: 10px;
+  --mat-form-field-filled-with-label-container-padding-bottom: 10px;
+  --mat-form-field-filled-container-color: var(--surface);
+  --mat-form-field-filled-disabled-container-color: var(--surface-alt);
+  --mat-form-field-filled-container-shape: var(--radius-control);
+  --mat-form-field-outlined-outline-color: var(--stroke-control);
+
+  /* The band the lifted label occupies. Reserved on the field rather than
+     with a margin so the flex rows that already position these fields keep
+     their spacing and only get taller. */
+  padding-top: calc(var(--h-field-label) + var(--gap-field-label));
+
+  /* Dropping Material's reserved subscript band took the air out of stacked
+     forms -- one field's label ended up against the last field's box. This
+     puts it back as real spacing rather than as room for a message that is
+     usually absent. Grid rows opt out; they own their own gaps. */
+  margin-bottom: var(--gap-field-stack);
+  font-family: var(--font-body);
+  line-height: normal;
+}
+
+/* A textarea sets its own height; pinning the container would clip it. */
+.mat-mdc-form-field:has(textarea) {
+  --mat-form-field-container-height: auto;
+}
+
+/* A field with no label -- a paginator's page-size select, an inline filter --
+   has nothing to put in the label band, so it does not reserve one. Without
+   this every paginator in the app grows 22px of empty space above it. */
+.mat-mdc-form-field:has(> .mdc-text-field--no-label) {
+  padding-top: 0;
+  margin-bottom: 0;
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  height: var(--h-control);
+  padding: 0 var(--field-inset);
+  border: var(--hairline) solid var(--stroke-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+
+  /* The label is absolutely positioned above this box and would be clipped. */
+  overflow: visible;
+}
+
+.mat-mdc-form-field:has(textarea) .mat-mdc-text-field-wrapper {
+  height: auto;
+  padding-block: 9px;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-infix {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Prefix/suffix icons are affordances, not content: body weight, 17px, and
+   they lose Material's 48px touch padding since the box is only 40px tall. */
+.mat-mdc-form-field .mat-mdc-form-field-icon-suffix,
+.mat-mdc-form-field .mat-mdc-form-field-icon-prefix {
+  padding: 0;
+  color: var(--body);
+
+  /* The masthead's icon buttons are matched earlier at higher specificity;
+     this is a different element in a different place, not a re-declaration. */
+  /* stylelint-disable-next-line no-descending-specificity */
+  .mat-mdc-icon-button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+  }
+
+  .mat-icon {
+    width: 19px;
+    height: 19px;
+    padding: 0;
+    font-size: 19px;
+  }
+}
+
+/* The label: a heading above the box, in the same place in every state.
+   `bottom: 100%` measures from the box itself, so the gap survives whatever
+   Material does to its internal padding across appearances and densities.
+
+   The selector is deliberately four levels deep. Material pins the label with
+   `.mat-mdc-text-field-wrapper .mat-mdc-form-field-flex .mat-mdc-floating-label`
+   -- specificity (0,3,0) -- setting `top` to half the container height, and it
+   loads after this sheet. Anything shorter silently loses and the label lands
+   back inside the box. Only `transform` needs !important, because MDC's
+   float animation would otherwise translate the label away from here. */
+.mat-mdc-form-field .mat-mdc-text-field-wrapper .mat-mdc-form-field-flex .mat-mdc-floating-label {
+  position: absolute;
+
+  /* Left pulls back over the box's inset and border so the label aligns with
+     the field's outer edge, not with the text inside it. */
+  inset: auto auto calc(100% + var(--gap-field-label) + var(--hairline))
+    calc((var(--field-inset) + var(--hairline)) * -1);
+  overflow: hidden;
+  max-width: none;
+  width: max-content;
+  transform: none !important;
+  transition: none;
+  color: var(--body);
+  font: 500 13px / var(--h-field-label) var(--font-body);
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-required-marker {
+  color: var(--danger);
+}
+
+.mat-mdc-form-field .mat-mdc-input-element,
+.mat-mdc-form-field .mat-mdc-select-value-text {
+  color: var(--ink);
+  font: 400 14px/20px var(--font-body);
+}
+
+.mat-mdc-form-field .mat-mdc-input-element::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.mat-mdc-form-field .mat-mdc-select-arrow svg,
+.mat-mdc-form-field .mat-mdc-select-arrow {
+  color: var(--body);
+}
+
+/* Errors and hints sit directly under the box, aligned to its left edge —
+   Material indents them 16px to clear the filled container's inset label. */
+.mat-mdc-form-field .mat-mdc-form-field-subscript-wrapper {
+  padding: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-hint {
+  color: var(--muted);
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-error {
+  padding-top: 3px;
+  color: var(--danger);
+}
+
+/* Focus reads as a brand box with a weighted bottom edge — Board 2's control
+   spec. The inset shadow is the second pixel, so the box never changes size. */
+.mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
+  border-color: var(--brand-100);
+  box-shadow: inset 0 -1px 0 var(--brand-100);
+}
+
+.mat-mdc-form-field.mat-form-field-invalid .mat-mdc-text-field-wrapper {
+  border-color: var(--danger);
+}
+
+/* Material's own invalid-label colour is (0,4,0), so this has to clear it. */
+.mat-mdc-form-field.mat-form-field-invalid
+  .mat-mdc-text-field-wrapper
+  .mat-mdc-form-field-flex
+  .mat-mdc-floating-label {
+  color: var(--danger);
+}
+
+.mat-mdc-form-field.mat-form-field-disabled .mat-mdc-text-field-wrapper {
+  border-color: var(--stroke-strong);
+  background: var(--surface-alt);
+}
+
+.mat-mdc-form-field-focus-overlay {
+  border-radius: var(--radius-control);
+  background-color: transparent;
+}
+
+/* The filled variant draws its own underline; the border above replaces it. */
+.mat-mdc-form-field .mdc-line-ripple::before,
+.mat-mdc-form-field .mdc-line-ripple::after {
+  display: none;
+}
+
+/* -- Selection controls -------------------------------------------------- */
+
+.mat-mdc-checkbox {
+  --mdc-checkbox-state-layer-size: 32px;
+  --mdc-checkbox-selected-icon-color: var(--brand-100);
+  --mdc-checkbox-selected-focus-icon-color: var(--brand-100);
+  --mdc-checkbox-selected-hover-icon-color: var(--brand-120);
+  --mdc-checkbox-selected-pressed-icon-color: var(--brand-140);
+  --mdc-checkbox-unselected-icon-color: var(--stroke-control);
+  --mdc-checkbox-unselected-hover-icon-color: var(--body);
+
+  font-family: var(--font-body);
+}
+
+/* Square, like every other surface in the console. */
+.mat-mdc-checkbox .mdc-checkbox__background {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-control);
+}
+
+.mat-mdc-radio-button {
+  --mdc-radio-selected-icon-color: var(--brand-100);
+  --mdc-radio-selected-focus-icon-color: var(--brand-100);
+  --mdc-radio-selected-hover-icon-color: var(--brand-120);
+  --mdc-radio-unselected-icon-color: var(--stroke-control);
+
+  font-family: var(--font-body);
+}
+
+.mat-mdc-slide-toggle {
+  --mdc-switch-selected-track-color: var(--brand-100);
+  --mdc-switch-selected-handle-color: #fff;
+  --mdc-switch-selected-hover-track-color: var(--brand-120);
+  --mdc-switch-selected-focus-track-color: var(--brand-100);
+  --mdc-switch-selected-pressed-track-color: var(--brand-140);
+}
+
+/* Controls sitting on the brand bar are chrome, not content: the opaque white
+   form-field treatment above would otherwise punch a white box through it.
+   Declared after that rule so the cascade runs low-to-high specificity. */
+#mifosx-toolbar {
+  .mat-mdc-form-field {
+    --mat-form-field-filled-container-color: transparent;
+    --mat-form-field-filled-input-text-color: #fff;
+    --mat-form-field-filled-label-text-color: #{'rgb(255 255 255 / 78%)'};
+    --mat-form-field-filled-input-text-placeholder-color: #{'rgb(255 255 255 / 70%)'};
+    --mat-form-field-enabled-select-arrow-color: #{'rgb(255 255 255 / 78%)'};
+
+    padding-top: 0;
+  }
+
+  .mat-mdc-text-field-wrapper {
+    border-color: #{'rgb(255 255 255 / 32%)'};
+    background: transparent;
+  }
+
+  .mat-focused .mat-mdc-text-field-wrapper {
+    border-color: var(--glass-rim);
+    box-shadow: none;
+  }
+
+  .mat-mdc-select-value,
+  .mat-mdc-select-arrow {
+    color: #fff;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Data grids — the grid is the page.
+
+   Board 3 gives the table 24px gutters, a 46px header band and 50px rows,
+   and retires the uppercase micro-caps the old header used: a column label
+   is a label, not an overline, so it is set in the body face at the body
+   colour and reads at a glance instead of being decoded.
+
+   Never translucent. Rows scroll under the header, and frost over moving
+   text smears it — the sheet underneath is what carries the material.
+   -------------------------------------------------------------------------- */
+
+.mat-mdc-table {
+  width: 100%;
+  background: var(--surface);
+  font: var(--text-body);
+}
+
+/* The gutter belongs to the sheet, not to the cell: 24px at both ends of the
+   row, 12px between columns. Material pads every cell 16px, which leaves the
+   first column floating off the sheet edge and the last one short of it. */
+.mat-mdc-table .mat-mdc-header-cell,
+.mat-mdc-table .mat-mdc-cell,
+.mat-mdc-table .mat-mdc-footer-cell {
+  padding: 0 12px 0 0;
+}
+
+.mat-mdc-table .mat-mdc-header-row {
+  height: var(--h-grid-header);
+  background: var(--surface-alt);
+}
+
+.mat-mdc-table .mat-mdc-header-cell {
+  border-bottom: var(--hairline) solid var(--stroke);
+  color: var(--body);
+  font: 500 13px/1.4 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.mat-mdc-table .mat-mdc-row,
+.mat-mdc-table .mat-mdc-footer-row {
+  height: var(--h-grid-row);
+}
+
+.mat-mdc-table .mat-mdc-cell,
+.mat-mdc-table .mat-mdc-footer-cell {
+  border-bottom: var(--hairline) solid var(--stroke);
+  color: var(--body);
+  font: var(--text-body);
+}
+
+/* Sorting is the only place the header spends colour, so the sorted column
+   is findable without reading the labels. */
+.mat-mdc-table .mat-sort-header-arrow {
+  color: var(--brand-100);
+}
+
+.mat-mdc-table .mat-mdc-header-cell[aria-sort='ascending'],
+.mat-mdc-table .mat-mdc-header-cell[aria-sort='descending'] {
+  color: var(--ink);
+}
+
+.mat-mdc-table .mat-mdc-header-cell:first-of-type,
+.mat-mdc-table .mat-mdc-cell:first-of-type,
+.mat-mdc-table .mat-mdc-footer-cell:first-of-type {
+  padding-left: 24px;
+}
+
+.mat-mdc-table .mat-mdc-header-cell:last-of-type,
+.mat-mdc-table .mat-mdc-cell:last-of-type,
+.mat-mdc-table .mat-mdc-footer-cell:last-of-type {
+  padding-right: 24px;
+}
+
+/* The first column is what the row is. Board 3 sets it a step larger and a
+   weight up, so a list scans down the identifying column rather than across
+   a field of equal-weight text. */
+.mat-mdc-table .mat-mdc-cell:first-of-type {
+  color: var(--ink);
+  font: 500 15px/1.4 var(--font-body);
+}
+
+.mat-mdc-table .mat-mdc-row:hover {
+  background: var(--brand-10);
+}
+
+/* A selected row promotes its meta text from muted to body so the tint never
+   costs contrast. */
+.mat-mdc-table .mat-mdc-row.selected,
+.mat-mdc-table tr.select-row.selected {
+  background: var(--select-row);
+  box-shadow: inset var(--select-edge) 0 0 0 var(--brand-100);
+}
+
+/* The grid meets the foot of the sheet, so the last rule would double the
+   sheet's own edge. */
+.mat-mdc-table .mat-mdc-row:last-of-type .mat-mdc-cell {
+  border-bottom: 0;
+}
+
+.mat-mdc-table .mat-mdc-row.selected .awer-id,
+.mat-mdc-table .mat-mdc-row.selected .mat-mdc-cell,
+.mat-mdc-table tr.select-row.selected .mat-mdc-cell {
+  color: var(--body);
+}
+
+/* Row commands are affordances, not content: they stay at the muted weight
+   until the row is under the pointer. */
+/* stylelint-disable-next-line no-descending-specificity */
+.mat-mdc-table .mat-mdc-cell .mat-mdc-icon-button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--muted);
+}
+
+/* stylelint-disable-next-line no-descending-specificity */
+.mat-mdc-table .mat-mdc-row:hover .mat-mdc-icon-button {
+  color: var(--body);
+}
+
+/* --------------------------------------------------------------------------
+   8. Transient surfaces — the only place the frost genuinely reads, because
+   these overlap real rows. So they get the most translucency.
+   -------------------------------------------------------------------------- */
+
+.mat-mdc-menu-panel,
+.mat-mdc-autocomplete-panel,
+.mat-mdc-select-panel {
+  background: var(--acrylic-flyout) !important;
+  backdrop-filter: blur(var(--blur-flyout));
+  border: var(--hairline) solid var(--stroke);
+  border-radius: var(--radius-control) !important;
+  box-shadow: var(--shadow-flyout) !important;
+}
+
+.mat-mdc-menu-item {
+  min-height: var(--h-control);
+  font-size: 14px;
+  color: var(--ink);
+
+  &:hover {
+    background: var(--brand-20);
+  }
+}
+
+.mat-mdc-dialog-surface {
+  background: var(--acrylic-flyout);
+  backdrop-filter: blur(var(--blur-flyout));
+  border: var(--hairline) solid var(--stroke);
+  border-radius: var(--radius-sheet) !important;
+  box-shadow: var(--shadow-flyout) !important;
+}
+
+.mat-mdc-card {
+  background: var(--surface);
+  border: var(--hairline) solid var(--stroke);
+  border-radius: var(--radius-card) !important;
+  box-shadow: none !important;
+}
+
+.mat-mdc-tab-header {
+  border-bottom: var(--hairline) solid var(--stroke);
+}
+
+.mat-mdc-tab .mdc-tab__text-label {
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+/* --------------------------------------------------------------------------
+   9. Status — meaning only, never decoration.
+
+   Every status in the app is drawn by StatusLookupPipe, which returns a
+   colour class, plus a `stop` glyph as the marker. The class lands in three
+   different places depending on the template — on the glyph itself, on a
+   wrapping div, or on a span — so there is no single element to style. The
+   colours are therefore re-pointed once at their source in
+   assets/styles/_colours.scss, and only the shape is drawn here.
+
+   Two shapes: the marker is always a dot, and where the template happens to
+   wrap the marker and its label together, that wrapper becomes Board 3's
+   token. `:has()` is what tells the two cases apart — a wrapper contains the
+   glyph, the glyph does not contain itself.
+   -------------------------------------------------------------------------- */
+
+/* One rule for both renderings: `<i class="fa fa-stop">` draws the square as
+   an icon-font glyph and `<fa-icon icon="stop">` draws it as an inline svg.
+   Suppressing the glyph and painting the box in currentcolor gives the same
+   8px dot either way, and keeps the semantic colour inherited rather than
+   restated. */
+.fa-stop {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentcolor;
+  font-size: 0;
+  vertical-align: middle;
+}
+
+/* The token: a bordered pill on the alt surface with the dot at its head.
+   Colour stays on the wrapper so the dot inherits it; the label is set in
+   ink, because a status word in a semantic hue is a second, weaker way of
+   saying what the dot already said.
+
+   `.awer-token` is the explicit form, used where a template can be given the
+   class. The two cell selectors pick up the ones that cannot -- 197 grids
+   whose templates wrap the marker and its label in a bare div. */
+.awer-token,
+.mat-mdc-cell > div:has(.fa-stop),
+.mat-mdc-cell > span:has(.fa-stop) {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  padding: 0 10px;
+  border: var(--hairline) solid var(--stroke);
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.awer-token .status,
+.mat-mdc-cell > div:has(.fa-stop) .status,
+.mat-mdc-cell > span:has(.fa-stop) .status {
+  margin-left: 0;
+  color: var(--ink);
+  font: 500 12.5px/1 var(--font-body);
+}
+
+/* --------------------------------------------------------------------------
+   10. Figures — every number in the console is set in DM Mono.
+
+   DM Sans has no tabular-figure feature and draws "1" at 342 units against
+   "0" at 606, so two nine-digit account numbers render at different lengths
+   and a column of balances cannot be scanned for magnitude. DM Mono is
+   uniform at 600 across all ten digits. The prose stays DM Sans.
+
+   Known gap, deliberately left alone: the cedi sign U+20B5 is absent from all
+   three families as Google Fonts serves them, so it falls back per-glyph to a
+   system font mid-amount. Fixing that is a font question -- a face with cedi
+   coverage, or a unicode-range fallback for U+20B5 -- not a reason to change
+   what the amount says.
+   -------------------------------------------------------------------------- */
+
+.r-amount,
+mifosx-external-identifier,
+mifosx-account-number,
+.mat-mdc-table .r-amount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
+/* Column headers stay in the UI face; only the data is mono. */
+.mat-mdc-table .mat-mdc-header-cell.r-amount {
+  font-family: var(--font-body);
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   11. Wizards and forms — the strip on top, the sheet below, commands pinned
+   to the bottom.
+
+   Board 3's "New client" screen replaces three things at once: the numbered
+   blue badge becomes a horizontal wizard strip in the page head, the run of
+   fields becomes named bands on a bounded sheet, and the commit actions leave
+   the bottom of the scroll and become a footer bar that is always reachable.
+
+   All 25 create/edit wizards in the app share Material's stepper DOM, so the
+   strip is styled once here rather than per form.
+   -------------------------------------------------------------------------- */
+
+/* Material exposes the strip's colour and metrics as tokens, so most of the
+   design lands by re-pointing those rather than out-specifying its rules. */
+.mat-stepper-horizontal,
+.mat-stepper-vertical {
+  --mat-stepper-header-height: 38px;
+  --mat-stepper-container-color: transparent;
+  --mat-stepper-line-color: transparent;
+  --mat-stepper-header-icon-background-color: var(--stroke-strong);
+  --mat-stepper-header-icon-foreground-color: #fff;
+  --mat-stepper-header-selected-state-icon-background-color: var(--brand-100);
+  --mat-stepper-header-selected-state-icon-foreground-color: #fff;
+  --mat-stepper-header-done-state-icon-background-color: var(--brand-100);
+  --mat-stepper-header-done-state-icon-foreground-color: #fff;
+  --mat-stepper-header-edit-state-icon-background-color: var(--brand-100);
+  --mat-stepper-header-edit-state-icon-foreground-color: #fff;
+  --mat-stepper-header-error-state-icon-foreground-color: var(--danger);
+  --mat-stepper-header-label-text-font: var(--font-body);
+  --mat-stepper-header-label-text-size: 14px;
+  --mat-stepper-header-label-text-weight: 400;
+  --mat-stepper-header-selected-state-label-text-size: 14px;
+  --mat-stepper-header-selected-state-label-text-weight: 500;
+  --mat-stepper-header-selected-state-label-text-color: var(--brand-100);
+
+  background: transparent;
+  font-family: var(--font-body);
+}
+
+/* The strip reads as chrome sitting on the mica above the sheet, not as part
+   of it, so it stays transparent and packs to the left. */
+.mat-stepper-horizontal .mat-horizontal-stepper-header-container {
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+  padding: 0;
+  gap: 2px;
+}
+
+.mat-stepper-horizontal .mat-horizontal-stepper-header {
+  padding: 0 14px;
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-control);
+  overflow: visible;
+}
+
+.mat-stepper-horizontal .mat-horizontal-stepper-header:hover:not([aria-disabled='true']) {
+  background: var(--brand-20);
+}
+
+/* Selected: a brand-tinted pill with the glass rim every active chrome
+   surface in the console carries. */
+.mat-stepper-horizontal .mat-horizontal-stepper-header[aria-selected='true'] {
+  border-color: var(--glass-rim);
+  background: var(--select-tile);
+}
+
+/* Square, like every other surface here — Material draws the badge as a
+   circle and there is no token for its radius. */
+.mat-stepper-horizontal .mat-horizontal-stepper-header .mat-step-icon {
+  width: 22px;
+  height: 22px;
+  margin-right: 10px;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* The wizards mark their steps with FontAwesome glyphs, and those are sized
+   in em off the `size` attribute — the error triangle asks for `lg`, which is
+   1.33em and bursts out of a 22px badge. Pinning the glyph here keeps every
+   state the same size in the box whatever the template asked for. */
+.mat-step-icon .svg-inline--fa {
+  width: 12px;
+  height: 12px;
+}
+
+.mat-stepper-horizontal .mat-step-label {
+  min-width: 0;
+  padding: 0;
+  color: var(--body);
+}
+
+/* Material underlines the selected step's label. The pill already says which
+   step you are on, and the underline reads as a link. */
+.mat-step-header[aria-selected='true'] .mat-step-label {
+  text-decoration: none;
+}
+
+.mat-step-label.mat-step-label-error {
+  color: var(--danger);
+}
+
+/* The step labels are authored upper-case ("FAMILY MEMBERS"). Board 3 sets
+   them in sentence case, and this is a casing rule rather than a change to
+   what the labels say, so it belongs in the stylesheet and not in the 13
+   translation files. Every label in use is a plain English phrase -- no
+   acronyms that lower-casing would damage. */
+.mat-step-text-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: lowercase;
+}
+
+.mat-step-text-label::first-letter {
+  text-transform: uppercase;
+}
+
+/* Material draws a stretched rule between steps, which pushes them to the
+   far edges of the strip. Board 3 packs them together with a chevron —
+   two borders on a rotated box, so no icon font is needed. */
+.mat-stepper-horizontal .mat-stepper-horizontal-line {
+  position: relative;
+  flex: 0 0 20px;
+  min-width: 20px;
+  height: 20px;
+  border: 0;
+  margin: 0;
+}
+
+.mat-stepper-horizontal .mat-stepper-horizontal-line::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid var(--muted);
+  border-right: 1.5px solid var(--muted);
+  transform: translate(-60%, -50%) rotate(45deg);
+  content: '';
+}
+
+/* The sheet. Board 3 sizes it to its content and lets the working column
+   scroll, rather than giving the card a scrollbar of its own. */
+.mat-stepper-horizontal .mat-horizontal-content-container {
+  padding: 0;
+  border: var(--hairline) solid var(--glass-rim);
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+  outline: none;
+
+  /* Stays clipped. Material parks the steps you are not on off to the right
+     for its slide animation, so a visible overflow here puts every other step
+     of the wizard outside the window and the page gains a horizontal
+     scrollbar. Nothing inside a step needs to escape the sheet. */
+  overflow: hidden;
+}
+
+/* The sheet's own inset, set on the step rather than on the form inside it:
+   the steps disagree about their root element -- some are a <form>, some a
+   plain div -- and the inset belongs to the sheet either way. A step built
+   from named bands sets it to zero, because each band supplies its own. The
+   footer ledge reads the same value back as a negative margin, which is what
+   lets it meet the sheet's edges in both cases. */
+.mat-horizontal-stepper-content {
+  --form-inset: 26px;
+
+  padding: 20px var(--form-inset) 0;
+  overflow: visible;
+}
+
+.mat-horizontal-stepper-content:has(.awer-group) {
+  --form-inset: 0px;
+
+  padding: 0;
+}
+
+/* On a wizard page the strip belongs on the ambient and the stepper's own
+   content container is the sheet, so the page-level sheet steps back to
+   avoid a card inside a card. */
+mifosx-content:has(.mat-stepper-horizontal) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* `.container` centres page bodies in a 74rem column. On a wizard that leaves
+   the sheet floating away from the page head above it, so it is anchored left
+   and bounded to Board 3's form column instead. The board pairs that column
+   with a 320px guidance pane; there is no honest content for one here, so the
+   space it would have taken is simply left empty rather than the fields being
+   stretched across it. */
+mifosx-content:has(.mat-stepper-horizontal) .container {
+  width: 100%;
+  max-width: var(--w-form-column);
+  margin: 0;
+}
+
+/* -- Named bands --------------------------------------------------------- */
+
+.awer-group {
+  display: block;
+}
+
+.awer-group__head {
+  display: flex;
+  height: var(--h-form-group-head);
+  align-items: center;
+  padding: 0 28px;
+  border-top: var(--hairline) solid var(--stroke);
+  border-bottom: var(--hairline) solid var(--stroke);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* The first band's top rule would double the sheet's own border. */
+.awer-group:first-child .awer-group__head {
+  border-top: 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+}
+
+.awer-group__body {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 26px 14px;
+  gap: var(--gap-field-stack);
+}
+
+/* Three to a row is the console's form rhythm: wide enough for an office name
+   or a date, narrow enough that a row still reads as one group of facts. */
+.awer-row {
+  display: grid;
+  align-items: start;
+  gap: var(--gap-field-row);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.awer-row--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.awer-row--1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A field sizes to its column, not to its content. The masthead's form-field
+   rules are matched earlier at higher specificity; this is a different element
+   in a different place, not a re-declaration. */
+/* stylelint-disable-next-line no-descending-specificity */
+.awer-row > .mat-mdc-form-field {
+  width: 100%;
+
+  /* The grid owns row spacing, so a field inside one drops the margin that
+     stacked forms rely on. */
+  margin-bottom: 0;
+}
+
+/* A field spanning the row, for a remarks box or a long name. */
+.awer-row > .awer-span-2 {
+  grid-column: span 2;
+}
+
+.awer-row > .awer-span-3 {
+  grid-column: span 3;
+}
+
+/* A checkbox has no label band above it, so it needs the same top offset the
+   fields get in order to sit on their baseline rather than above it. */
+.awer-row > .mat-mdc-checkbox {
+  align-self: end;
+  height: var(--h-control);
+  margin-left: -10px;
+}
+
+/* -- Footer bar ---------------------------------------------------------- */
+
+.awer-form-footer {
+  display: flex;
+  height: var(--h-footer-bar);
+  align-items: center;
+  padding: 0 28px;
+  border: var(--hairline) solid var(--glass-rim);
+  border-radius: var(--radius-sheet);
+  margin-top: 12px;
+  background: var(--acrylic-bar);
+  backdrop-filter: blur(var(--blur-bar));
+  gap: 12px;
+}
+
+.awer-form-footer__note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.awer-form-footer__spacer {
+  flex: 1 1 auto;
+}
+
+/* Every wizard in the app ends its step with a row of stepper buttons. Rather
+   than edit 25 templates, the row itself is promoted to the footer ledge: the
+   commands stop sitting at the bottom of a long scroll and sit on a bar at the
+   foot of the sheet, which is Board 3's point about never being below the
+   fold. `.awer-step-actions` is the same bar named explicitly, for the forms
+   that carry a required-note alongside the buttons. */
+.awer-step-actions,
+.mat-horizontal-content-container div:has(> [matsteppernext]),
+.mat-horizontal-content-container div:has(> [matstepperprevious]) {
+  display: flex;
+  height: var(--h-footer-bar);
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 28px;
+  border-top: var(--hairline) solid var(--stroke);
+
+  /* Pulls back over the sheet's inset so the ledge meets both edges. */
+  margin: 20px calc(var(--form-inset, 0px) * -1) 0;
+  background: var(--surface-alt);
+  border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+  gap: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   12. The card-based form — the other 190.
+
+   Only 25 of the app's forms are wizards. The rest are a mat-card holding a
+   form and a mat-card-actions row, and they get the same treatment from here:
+   one sheet rather than a card inside a card, fields anchored left, and the
+   actions on a footer ledge instead of floating in the middle of the page.
+   -------------------------------------------------------------------------- */
+
+/* mifosx-content is already the sheet these sit on, so the card gives up its
+   own elevation and radius rather than stacking a second card inside the
+   first. Cards without an actions row are dashboard and summary tiles, which
+   are meant to read as cards and are left alone. */
+mat-card:has(mat-card-actions) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+mat-card:has(mat-card-actions) .mat-mdc-card-content {
+  padding: 20px 26px 6px;
+}
+
+/* The same footer ledge the wizards get, so a form's commit actions sit in
+   one place across the whole console. */
+mat-card-actions.mat-mdc-card-actions {
+  display: flex;
+  min-height: var(--h-footer-bar);
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 26px;
+  border-top: var(--hairline) solid var(--stroke);
+  margin: 0;
+  background: var(--surface-alt);
+  gap: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   13. List pages — the grid is the page.
+
+   A list page in Mifos X is a card holding a toolbar, a second elevated box
+   holding the table, and a paginator, all floating inside the content sheet:
+   three nested surfaces to show one list. Board 3 has one. mifosx-content is
+   already that surface, so the card and the elevation wrapper give up their
+   own chrome and the grid meets the sheet's edge.
+
+   The commands above the grid are the harder question. Board 3's caption for
+   the Clients screen is explicit -- "the four scattered Material buttons
+   become a ribbon" -- and on that page the ribbon does carry both of them.
+   But 53 list pages open with this row and not all of their commands have a
+   ribbon home yet, so removing the row would strand them. They stay, and
+   become the sheet's head instead: one strip, on the gutter, hairline-ruled
+   against the grid, rather than blue slabs hovering over it.
+   -------------------------------------------------------------------------- */
+
+mat-card:has(.mat-mdc-table),
+.mat-elevation-z8:has(> .mat-mdc-table) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* `.container` caps every page body at 74rem and centres it. A form wants
+   that bound -- section 12 gives it a tighter one -- but a grid does not: a
+   table stopping 250px short of the sheet's right edge reads as a card
+   inside a card, which is the exact thing Board 3 removes. Grids take the
+   whole working column. */
+/* stylelint-disable-next-line no-descending-specificity */
+.container:has(.mat-mdc-table) {
+  max-width: none;
+}
+
+.container.layout-row.align-end {
+  display: flex;
+  max-width: none;
+  min-height: 60px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 24px;
+  border-bottom: var(--hairline) solid var(--stroke);
+  margin: 0;
+  gap: 12px;
+}
+
+/* -- The filter band ------------------------------------------------------
+
+   Board 3 first put filtering in the ribbon -- Data > Filter -- and drew no
+   band at all. The app disagrees: 53 list pages open with a search box, a
+   "show closed" checkbox, and on a dozen of them a whole form of office,
+   status and date-range fields. Those controls carry the page's own state
+   rather than issue a command, so they belong to the sheet and not to the
+   ribbon; what the ribbon's Filter does is toggle the band.
+
+   One language for all of them: the grid's 24px gutter, controls at the
+   console 40px, and a hairline against the grid so the sheet reads as one
+   surface. Boxes bottom-align, because a labelled field is 22px taller than
+   an unlabelled one and it is the boxes that have to line up, not the
+   elements around them.
+
+   `.awer-filter-band` is the named opt-in. It is needed because a page whose
+   filters are a [formGroup] is indistinguishable, by selector, from any
+   other form row -- `.layout-row-wrap` appears in 192 templates. The
+   `#filter` shape that 50 list pages already share needs no template edit:
+   it is picked up by what follows it.
+
+   The selector is qualified with `div` deliberately. The band elements also
+   carry main.scss's own single-class layout helpers -- `.layout-column`
+   sets `flex-direction: column`, `.align-end` sets `justify-content` -- and
+   a file's own rules are emitted after the modules it `@use`s, so this sheet
+   loses the tie at equal specificity. One type selector settles it. */
+
+/* stylelint-disable no-descending-specificity */
+div.awer-filter-band,
+.layout-row:has(> .mat-mdc-form-field):has(+ div .mat-mdc-table),
+.layout-row:has(> .mat-mdc-form-field):has(+ .mat-mdc-table) {
+  display: flex;
+  max-width: none;
+  min-height: var(--h-filter-band);
+  flex-flow: row wrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 10px 24px;
+  border-bottom: var(--hairline) solid var(--stroke);
+  margin: 0;
+  gap: 10px 16px;
+}
+
+/* The second row: the office / status / date-range fields that a dozen
+   pages submit as one query. It sits on the alt surface so the cheap
+   controls above it and the expensive ones here read as different things. */
+div.awer-filter-band--fields {
+  padding: 14px 24px;
+  background: var(--surface-alt);
+}
+
+/* The band owns the spacing between its controls, so a field inside one
+   gives up the stack margin section 12 puts under every field. A filter box
+   is bounded, not stretched -- a 700px search field is not a better one. */
+.awer-filter-band .mat-mdc-form-field,
+.layout-row:has(> .mat-mdc-form-field):has(+ div .mat-mdc-table) > .mat-mdc-form-field,
+.layout-row:has(> .mat-mdc-form-field):has(+ .mat-mdc-table) > .mat-mdc-form-field {
+  min-width: 200px;
+  max-width: 340px;
+  flex: 1 1 200px;
+  margin-bottom: 0;
+}
+
+/* A status select or a date is narrower than a name search, and there are
+   four of them to a row. */
+.awer-filter-band--fields .mat-mdc-form-field {
+  min-width: 168px;
+  max-width: 232px;
+  flex: 0 1 232px;
+}
+
+/* The wrappers the templates put around a search field carry no meaning of
+   their own -- the band is the layout. They stop being percentage columns
+   and become pass-through flex, so their fields sit on the band's rhythm. */
+.awer-filter-band > .search-box,
+.awer-filter-band > .filter-box {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: flex-end;
+  margin: 0;
+  gap: 16px;
+}
+
+/* Facets. A checkbox above a grid is not a form input -- it is a filter the
+   user flicks -- so it takes the height of the controls beside it and reads
+   as a target rather than as a stray tick. Checked promotes the label from
+   body to ink, which is the only colour the band spends. */
+.awer-filter-band .mat-mdc-checkbox {
+  display: inline-flex;
+  height: var(--h-control);
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 10px 0 2px;
+  border-radius: var(--radius-control);
+  margin: 0;
+}
+
+.awer-filter-band .mat-mdc-checkbox:hover {
+  background: var(--brand-10);
+}
+
+.awer-filter-band .mat-mdc-checkbox .mdc-form-field > label {
+  padding-left: 6px;
+  color: var(--body);
+  font: var(--text-body);
+}
+
+.awer-filter-band .mat-mdc-checkbox-checked .mdc-form-field > label {
+  color: var(--ink);
+  font: var(--text-body-strong);
+}
+
+/* The commands that share the band with the filters. Most have a ribbon home
+   now, but not all of them do, so they stay -- pushed to the far end, at the
+   control height, and never again as blue slabs hovering over the grid. */
+.awer-filter-band > .action-button,
+.awer-filter-band > .flex-60 {
+  display: flex;
+
+  /* The percentage helpers these rows carry set `width`, not a flex basis, so
+     the cluster would keep 60% of the band and leave its buttons stranded in
+     the middle of it. It shrink-wraps and sits at the end instead. */
+  width: auto;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: 12px;
+}
+
+.awer-filter-band .mat-mdc-raised-button,
+.awer-filter-band .mat-mdc-unelevated-button,
+.awer-filter-band .mat-mdc-outlined-button {
+  height: var(--h-control);
+  white-space: nowrap;
+}
+
+/* The search affordance. Only fields the templates actually call a search
+   get it -- the `#filter` shape already labels its box "Filter", and a
+   magnifier on a box that says Filter is decoration. Drawn as a mask so the
+   glyph takes --muted rather than a second hardcoded grey. */
+.search-box .mat-mdc-form-field .mat-mdc-form-field-flex::before {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  align-self: center;
+  background: var(--muted);
+  content: '';
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.search-box .mat-mdc-form-field .mat-mdc-form-field-infix {
+  padding-left: 9px;
+}
+
+/* stylelint-enable no-descending-specificity */
+
+/* Below the breakpoint the band stacks: the search takes the width and the
+   commands drop to their own line rather than squeezing the filters out. */
+@media (width <= 768px) {
+  div.awer-filter-band {
+    padding: 12px 16px;
+  }
+
+  .awer-filter-band > .search-box,
+  .awer-filter-band .mat-mdc-form-field {
+    width: 100%;
+    max-width: none;
+    flex-wrap: wrap;
+  }
+
+  .awer-filter-band > .action-button,
+  .awer-filter-band > .flex-60 {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+}
+
+/* The paginator is the grid's foot, not a control that happens to sit after
+   it: it takes the same ledge the wizards and card forms use, and sticks to
+   the bottom of the sheet so the count stays readable while the rows scroll
+   under it.
+
+   Material injects the paginator's own component styles at runtime, after
+   this sheet, so `.mat-mdc-paginator` alone ties on specificity and loses.
+   The element name is what breaks the tie. */
+mat-paginator.mat-mdc-paginator {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  border-top: var(--hairline) solid var(--stroke);
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+mat-paginator.mat-mdc-paginator .mat-mdc-paginator-container {
+  min-height: 52px;
+  padding: 0 24px;
+}
+
+.mat-mdc-paginator .mat-mdc-paginator-range-label,
+.mat-mdc-paginator .mat-mdc-paginator-page-size-label {
+  font: var(--text-body);
+}
+
+/* The empty state. A list with nothing in it is a fact, not a warning, so it
+   is set as quiet centred meta rather than an alert bar. */
+.alert .message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  gap: 10px;
+  color: var(--muted);
+  font: var(--text-body);
+}
+
+/* --------------------------------------------------------------------------
+   14. Record views — the sheet is the record, not the page.
+
+   A detail screen is an identity, a pivot strip and a body. Board 3 puts the
+   first two on the ambient and only the body in a sheet, so switching tabs
+   redraws the body and nothing else. mifosx-content is the page's sheet, so
+   on these screens it steps back and lets the tab panel be the sheet
+   instead — the same move section 11 makes for the wizards.
+
+   The colour and metrics of the header itself live in theme/_content.scss,
+   which is where the Material theme reaches these components.
+   -------------------------------------------------------------------------- */
+
+mifosx-content:has(.account-card),
+mifosx-content:has(.group-card),
+mifosx-content:has(.center-card),
+mifosx-content:has(.shares-account-card) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The record's own name is the page title, set in the header below. Leaving
+   the shell's title in place as well gives every client the same headline —
+   "General" — above their name. The trail keeps the tab, so nothing is lost. */
+.awer-main:has(.account-card) .awer-page-title,
+.awer-main:has(.group-card) .awer-page-title,
+.awer-main:has(.center-card) .awer-page-title,
+.awer-main:has(.shares-account-card) .awer-page-title {
+  display: none;
+}
+
+.awer-main:has(.account-card) .awer-page-head,
+.awer-main:has(.group-card) .awer-page-head,
+.awer-main:has(.center-card) .awer-page-head,
+.awer-main:has(.shares-account-card) .awer-page-head {
+  padding-bottom: 12px;
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   15. Tab bodies — the record read as named bands.
+
+   Board 3 draws a record's body as a stack of named bands: a 44px head on
+   the alt surface with a hairline above and below it, then the rows. What
+   the app has instead is a loose column of `<h3>` headings, raised blue
+   buttons floating at the right of each heading, and a table under each --
+   all inset 1% from a sheet that already has its own inset.
+
+   The bands are made out of the headings that are already there rather than
+   by rewriting 57 tab templates. The one thing that has to be fought for is
+   specificity: 50 of those components set `.tab-container { padding: 1%;
+   margin: 1% }` in their own stylesheets, and component styles are scoped
+   with an attribute and injected after this sheet, so a selector with the
+   same number of classes ties and loses. Naming the element they sit in
+   breaks the tie without touching 50 files.
+   -------------------------------------------------------------------------- */
+
+mifosx-content .mat-mdc-tab-nav-panel .tab-container {
+  padding: 0;
+  margin: 0;
+}
+
+mifosx-content .mat-mdc-tab-nav-panel .tab-container > h3,
+mifosx-content .mat-mdc-tab-nav-panel .tab-container > .heading-content {
+  display: flex;
+  height: var(--h-form-group-head);
+  align-items: center;
+  padding: 0 24px;
+  border-top: var(--hairline) solid var(--stroke);
+  border-bottom: var(--hairline) solid var(--stroke);
+  margin: 0;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font: 500 14px/1.4 var(--font-body);
+  gap: 8px;
+}
+
+/* The first band meets the top of the sheet, which draws its own edge. */
+mifosx-content .mat-mdc-tab-nav-panel .tab-container > :first-child {
+  border-top: 0;
+}
+
+/* A band head that carries a command: the heading on the left, the command
+   at the trailing edge as an affordance rather than a raised slab. The two
+   50% columns the markup uses to place them are what made the button land in
+   the middle of the row. */
+/* stylelint-disable-next-line no-descending-specificity */
+mifosx-content .heading-content h3 {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+mifosx-content .heading-content .flex-50 {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
+mifosx-content .heading-content .layout-column:last-child {
+  margin-left: auto;
+}
+
+/* stylelint-disable-next-line no-descending-specificity */
+mifosx-content .heading-content .mat-mdc-raised-button,
+mifosx-content .heading-content .mat-mdc-unelevated-button {
+  min-width: 0;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--brand-100);
+  font: 500 13px/1 var(--font-body);
+}
+
+mifosx-content .heading-content .mat-mdc-raised-button:hover,
+mifosx-content .heading-content .mat-mdc-unelevated-button:hover {
+  background: var(--brand-20);
+}
+
+/* Prose inside a band. Anything a component nests inside `.tab-container`
+   carries the scoping attribute on every compound and so outranks this
+   sheet by construction -- the theme can set the band language, but a
+   component's own inner rules have to be retired in the component. */
+mifosx-content .mat-mdc-tab-nav-panel .tab-container p {
+  margin: 0;
+  color: var(--body);
+  font: var(--text-body);
+}
