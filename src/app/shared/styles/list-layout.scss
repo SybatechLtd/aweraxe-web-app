@@ -1,111 +1,21 @@
 /* Shared layout for the clients, centres and groups lists.
 
-   This file used to draw the grid as well: a 1px #e0e0e0 box with 4px
-   corners, 12/16 cell padding, an #f5f5f5 hover and a rule under the
-   paginator. All of that is now the console's grid language in section 7 of
-   theme/_console.scss, which every other list in the app already gets --
-   keeping a second copy here meant these three lists were the only ones that
-   did not follow the theme, because component styles are scoped and load
-   last, so they won this silently.
+   This file used to draw the grid, and then the toolbar row above it. Both
+   are now the console's own language -- the grid in section 7 of
+   theme/_console.scss, the toolbar in section 13's filter band -- which
+   every other list in the app already gets. Keeping a second copy here meant
+   these three lists were the only ones that did not follow the theme,
+   because component styles are scoped and load last, so they won silently.
 
-   What stays is the toolbar row above the grid, which is this layout's own
-   and has no equivalent elsewhere. It sits on the sheet's 24px gutter and is
-   separated from the grid by a hairline, so the page reads as one surface
-   rather than a card holding a card.
-
-   The utility classes at the foot are still referenced by the templates. */
+   The three templates now carry `awer-filter-band` on that row instead. What
+   is left here is what is genuinely local: the table's full width, the
+   row-click affordance, and the margin utilities the templates still name. */
 
 .container {
   padding: 0;
 
-  .layout-column,
-  .layout-gt-sm-row {
-    display: flex;
-    min-height: 64px;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 16px;
-    padding: 0 24px;
-    border-bottom: 1px solid var(--stroke);
-
-    &.align-gt-sm-start-center {
-      align-items: center;
-      justify-content: flex-start;
-    }
-
-    .search-box {
-      display: flex;
-      flex: 1;
-      min-width: 0;
-      align-items: center;
-      gap: 15px;
-
-      &.m-r-30 {
-        margin-right: 0;
-      }
-
-      /* Bounded, not stretched: a 700px filter box is not a better filter
-         box, and Board 3 sizes it to what an account number needs. */
-      mat-form-field {
-        flex: 1;
-        min-width: 200px;
-        max-width: 320px;
-
-        &.search-box {
-          width: auto;
-        }
-      }
-    }
-
-    .filter-box {
-      flex: 0 0 auto;
-    }
-
-    .action-button {
-      display: flex;
-      flex-shrink: 0;
-      align-items: center;
-      margin-left: auto;
-
-      &.gap-25px {
-        gap: 12px;
-      }
-
-      button {
-        white-space: nowrap;
-      }
-    }
-  }
-
   mat-progress-bar {
     margin: 0;
-  }
-}
-
-@media (width <= 768px) {
-  .container {
-    .layout-column,
-    .layout-gt-sm-row {
-      flex-wrap: wrap;
-      padding: 12px 16px;
-
-      .search-box {
-        width: 100%;
-        flex-wrap: wrap;
-        margin-right: 0;
-
-        mat-form-field {
-          min-width: 150px;
-          max-width: none;
-        }
-      }
-
-      .action-button {
-        width: 100%;
-        justify-content: flex-end;
-        margin-left: 0;
-      }
-    }
   }
 }
 

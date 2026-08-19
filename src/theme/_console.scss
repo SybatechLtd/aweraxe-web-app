@@ -1352,15 +1352,186 @@ mat-card:has(.mat-mdc-table),
   gap: 12px;
 }
 
-/* The filter field above a grid, scoped by what follows it so that the
-   identically-shaped rows inside forms are left alone. */
-.layout-row:has(> .mat-mdc-form-field):has(+ div .mat-mdc-table) {
-  padding: 14px 24px 0;
+/* -- The filter band ------------------------------------------------------
+
+   Board 3 first put filtering in the ribbon -- Data > Filter -- and drew no
+   band at all. The app disagrees: 53 list pages open with a search box, a
+   "show closed" checkbox, and on a dozen of them a whole form of office,
+   status and date-range fields. Those controls carry the page's own state
+   rather than issue a command, so they belong to the sheet and not to the
+   ribbon; what the ribbon's Filter does is toggle the band.
+
+   One language for all of them: the grid's 24px gutter, controls at the
+   console 40px, and a hairline against the grid so the sheet reads as one
+   surface. Boxes bottom-align, because a labelled field is 22px taller than
+   an unlabelled one and it is the boxes that have to line up, not the
+   elements around them.
+
+   `.awer-filter-band` is the named opt-in. It is needed because a page whose
+   filters are a [formGroup] is indistinguishable, by selector, from any
+   other form row -- `.layout-row-wrap` appears in 192 templates. The
+   `#filter` shape that 50 list pages already share needs no template edit:
+   it is picked up by what follows it.
+
+   The selector is qualified with `div` deliberately. The band elements also
+   carry main.scss's own single-class layout helpers -- `.layout-column`
+   sets `flex-direction: column`, `.align-end` sets `justify-content` -- and
+   a file's own rules are emitted after the modules it `@use`s, so this sheet
+   loses the tie at equal specificity. One type selector settles it. */
+
+/* stylelint-disable no-descending-specificity */
+div.awer-filter-band,
+.layout-row:has(> .mat-mdc-form-field):has(+ div .mat-mdc-table),
+.layout-row:has(> .mat-mdc-form-field):has(+ .mat-mdc-table) {
+  display: flex;
+  max-width: none;
+  min-height: var(--h-filter-band);
+  flex-flow: row wrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 10px 24px;
+  border-bottom: var(--hairline) solid var(--stroke);
+  margin: 0;
+  gap: 10px 16px;
 }
 
-/* stylelint-disable-next-line no-descending-specificity */
-.layout-row:has(> .mat-mdc-form-field):has(+ div .mat-mdc-table) > .mat-mdc-form-field {
-  max-width: 320px;
+/* The second row: the office / status / date-range fields that a dozen
+   pages submit as one query. It sits on the alt surface so the cheap
+   controls above it and the expensive ones here read as different things. */
+div.awer-filter-band--fields {
+  padding: 14px 24px;
+  background: var(--surface-alt);
+}
+
+/* The band owns the spacing between its controls, so a field inside one
+   gives up the stack margin section 12 puts under every field. A filter box
+   is bounded, not stretched -- a 700px search field is not a better one. */
+.awer-filter-band .mat-mdc-form-field,
+.layout-row:has(> .mat-mdc-form-field):has(+ div .mat-mdc-table) > .mat-mdc-form-field,
+.layout-row:has(> .mat-mdc-form-field):has(+ .mat-mdc-table) > .mat-mdc-form-field {
+  min-width: 200px;
+  max-width: 340px;
+  flex: 1 1 200px;
+  margin-bottom: 0;
+}
+
+/* A status select or a date is narrower than a name search, and there are
+   four of them to a row. */
+.awer-filter-band--fields .mat-mdc-form-field {
+  min-width: 168px;
+  max-width: 232px;
+  flex: 0 1 232px;
+}
+
+/* The wrappers the templates put around a search field carry no meaning of
+   their own -- the band is the layout. They stop being percentage columns
+   and become pass-through flex, so their fields sit on the band's rhythm. */
+.awer-filter-band > .search-box,
+.awer-filter-band > .filter-box {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: flex-end;
+  margin: 0;
+  gap: 16px;
+}
+
+/* Facets. A checkbox above a grid is not a form input -- it is a filter the
+   user flicks -- so it takes the height of the controls beside it and reads
+   as a target rather than as a stray tick. Checked promotes the label from
+   body to ink, which is the only colour the band spends. */
+.awer-filter-band .mat-mdc-checkbox {
+  display: inline-flex;
+  height: var(--h-control);
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 10px 0 2px;
+  border-radius: var(--radius-control);
+  margin: 0;
+}
+
+.awer-filter-band .mat-mdc-checkbox:hover {
+  background: var(--brand-10);
+}
+
+.awer-filter-band .mat-mdc-checkbox .mdc-form-field > label {
+  padding-left: 6px;
+  color: var(--body);
+  font: var(--text-body);
+}
+
+.awer-filter-band .mat-mdc-checkbox-checked .mdc-form-field > label {
+  color: var(--ink);
+  font: var(--text-body-strong);
+}
+
+/* The commands that share the band with the filters. Most have a ribbon home
+   now, but not all of them do, so they stay -- pushed to the far end, at the
+   control height, and never again as blue slabs hovering over the grid. */
+.awer-filter-band > .action-button,
+.awer-filter-band > .flex-60 {
+  display: flex;
+
+  /* The percentage helpers these rows carry set `width`, not a flex basis, so
+     the cluster would keep 60% of the band and leave its buttons stranded in
+     the middle of it. It shrink-wraps and sits at the end instead. */
+  width: auto;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: 12px;
+}
+
+.awer-filter-band .mat-mdc-raised-button,
+.awer-filter-band .mat-mdc-unelevated-button,
+.awer-filter-band .mat-mdc-outlined-button {
+  height: var(--h-control);
+  white-space: nowrap;
+}
+
+/* The search affordance. Only fields the templates actually call a search
+   get it -- the `#filter` shape already labels its box "Filter", and a
+   magnifier on a box that says Filter is decoration. Drawn as a mask so the
+   glyph takes --muted rather than a second hardcoded grey. */
+.search-box .mat-mdc-form-field .mat-mdc-form-field-flex::before {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  align-self: center;
+  background: var(--muted);
+  content: '';
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.search-box .mat-mdc-form-field .mat-mdc-form-field-infix {
+  padding-left: 9px;
+}
+
+/* stylelint-enable no-descending-specificity */
+
+/* Below the breakpoint the band stacks: the search takes the width and the
+   commands drop to their own line rather than squeezing the filters out. */
+@media (width <= 768px) {
+  div.awer-filter-band {
+    padding: 12px 16px;
+  }
+
+  .awer-filter-band > .search-box,
+  .awer-filter-band .mat-mdc-form-field {
+    width: 100%;
+    max-width: none;
+    flex-wrap: wrap;
+  }
+
+  .awer-filter-band > .action-button,
+  .awer-filter-band > .flex-60 {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
 }
 
 /* The paginator is the grid's foot, not a control that happens to sit after

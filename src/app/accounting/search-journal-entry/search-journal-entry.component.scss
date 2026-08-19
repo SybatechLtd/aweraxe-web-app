@@ -1,33 +1,10 @@
-table {
-  width: 100%;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
-  border: 1px solid var(--border-color, #ddd);
-  border-radius: 8px;
-  transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease;
+/* The filter form and the grid both used to be cards here: an 8px radius, a
+   1px #ddd border and a drop shadow, three times over. That is the nested-
+   surface pattern section 13 of theme/_console.scss removes -- the content
+   sheet is already the surface, the filter form is now the band at its head,
+   and the grid meets the sheet's edge. All that is local is the row-click
+   affordance. */
 
-  .select-row:hover {
-    cursor: pointer;
-  }
-}
-
-.filter-container {
-  margin-bottom: 1rem;
-  padding: 1.5rem;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
-  border: 1px solid var(--border-color, #ddd);
-  border-radius: 8px;
-  transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease;
-}
-
-.table-container {
-  box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
-  border: 1px solid var(--border-color, #ddd);
-  border-radius: 8px;
-  transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease;
+.select-row:hover {
+  cursor: pointer;
 }
