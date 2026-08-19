@@ -26,6 +26,7 @@
     "e2e": "ng e2e",
     "translations:extract": "ngx-translate-extract --input ./src --output ./src/translations/template.json --format=json --clean -sort --marker extract",
     "env": "node version.js",
+    "ribbon:generate": "node tools/ribbon/generate.js",
     "postinstall": "node version.js",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run"

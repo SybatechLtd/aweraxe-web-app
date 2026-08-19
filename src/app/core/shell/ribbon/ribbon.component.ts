@@ -9,6 +9,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AuthenticationService } from '../../authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ThemingService } from 'app/shared/theme-toggle/theming.service';
+import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
 
 /** Custom Components */
 import { ConfigurationWizardComponent } from '../../../configuration-wizard/configuration-wizard.component';
@@ -16,7 +17,7 @@ import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-
 
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { environment } from '../../../../environments/environment';
-import { RIBBON_TABS } from './ribbon.config';
+import { RESOURCE_ACTIONS, RIBBON_TABS } from './ribbon.generated';
 import { RibbonCommand, RibbonGroup, RibbonTab } from './ribbon.model';
 
 /** A command ready to render, with its link resolved against the active route. */
@@ -61,6 +62,7 @@ export class RibbonComponent implements OnInit, OnDestroy {
   private authenticationService = inject(AuthenticationService);
   private settingsService = inject(SettingsService);
   private themingService = inject(ThemingService);
+  private configurationWizardService = inject(ConfigurationWizardService);
 
   /** Asks the shell to collapse or expand the navigation pane. */
   @Output() toggleNav = new EventEmitter<void>();
@@ -72,6 +74,8 @@ export class RibbonComponent implements OnInit, OnDestroy {
   collapsed = false;
   groups: ResolvedGroup[] = [];
 
+  /** The open screen's own Create / Import buttons, which lead every tab. */
+  private actions: RibbonGroup | null = null;
   /** The tab the current URL selects, so a manual choice survives until the section changes. */
   private scopedTabId = 'home';
   /** Client currently in scope, for the commands that address one. */
@@ -96,6 +100,9 @@ export class RibbonComponent implements OnInit, OnDestroy {
 
   /** Drops commands and groups the user has no permission for. */
   private permit(tab: RibbonTab): RibbonTab {
+    if (!this.allowed(tab.permission)) {
+      return { ...tab, groups: [] };
+    }
     const groups = tab.groups
       .map((group: RibbonGroup) => ({
         ...group,
@@ -119,11 +126,50 @@ export class RibbonComponent implements OnInit, OnDestroy {
     return this.permissions.includes(permission);
   }
 
+  /**
+   * The Create / Import buttons belonging to the screen that is open.
+   *
+   * A page's actions hold for the tabs underneath it: the buttons declared on
+   * the client record are the ones you want at /clients/3/general too, so a
+   * pattern matches a prefix of the URL rather than the whole of it.
+   * RESOURCE_ACTIONS is generated longest-route-first, so the first hit is the
+   * most specific: /products/charges wins over /products.
+   *
+   * A ':param' segment matches a record id only -- digits, as the rest of the
+   * shell reads them. Letting it match anything would make /clients/create look
+   * like the client whose id is 'create' and offer that record's commands.
+   */
+  private contextual(path: string): RibbonGroup | null {
+    const segments = path.split('/').filter(Boolean);
+    const match = RESOURCE_ACTIONS.find(
+      (entry) =>
+        entry.route.length <= segments.length &&
+        entry.route.every((segment, i) =>
+          segment.startsWith(':') ? /^\d+$/.test(segments[i]) : segment === segments[i]
+        )
+    );
+    if (!match) {
+      return null;
+    }
+
+    const commands = match.commands
+      .map((command) => ({
+        ...command,
+        /* The generated route carries the parameter names the page declares;
+           the open URL carries their values. */
+        route: command.route?.map((segment, i) => (segment.startsWith(':') ? (segments[i] ?? segment) : segment))
+      }))
+      .filter((command) => this.allowed(command.permission));
+
+    return commands.length ? { caption: 'labels.menus.Actions', commands } : null;
+  }
+
   /** Picks the contextual tab for a URL and re-resolves the commands against it. */
   private syncToUrl(url: string): void {
     const path = url.split('?')[0];
     const clientMatch = path.match(/\/clients\/(\d+)/);
     this.clientId = clientMatch ? clientMatch[1] : null;
+    this.actions = this.contextual(path);
 
     let best: RibbonTab | undefined;
     let bestLength = 0;
@@ -142,7 +188,10 @@ export class RibbonComponent implements OnInit, OnDestroy {
       this.activeTabId = scoped;
     }
     if (!this.tabs.some((tab) => tab.id === this.activeTabId)) {
-      this.activeTabId = this.tabs[0]?.id;
+      /* Off any section the tabs claim -- /home, /navigation -- the bar opens
+         on the first real tab. The backstage is somewhere you go, not somewhere
+         you land. */
+      this.activeTabId = (this.tabs.find((tab) => !tab.backstage) ?? this.tabs[0])?.id;
     }
     this.resolve();
   }
@@ -161,7 +210,20 @@ export class RibbonComponent implements OnInit, OnDestroy {
   /** Turns the active tab's commands into tiles and three-high stacks. */
   private resolve(): void {
     const tab = this.tabs.find((entry) => entry.id === this.activeTabId);
-    this.groups = (tab?.groups ?? [])
+
+    /* The screen's own actions lead, and are not repeated further along the
+       bar: Create Client belongs either to the Clients group or to the group
+       in front of it, never to both. */
+    const led = new Set((this.actions?.commands ?? []).map((command) => command.route?.join('/')));
+    const groups: RibbonGroup[] = [
+      ...(this.actions ? [this.actions] : []),
+      ...(tab?.groups ?? []).map((group) => ({
+        caption: group.caption,
+        commands: group.commands.filter((command) => !led.has(command.route?.join('/')))
+      }))
+    ];
+
+    this.groups = groups
       .map((group) => ({
         caption: group.caption,
         slots: this.slot(group.commands.filter((command) => this.inScope(command)).map((c) => this.link(c)))
@@ -234,7 +296,7 @@ export class RibbonComponent implements OnInit, OnDestroy {
         window.print();
         break;
       case 'wizard':
-        this.dialog.open(ConfigurationWizardComponent, {});
+        this.openConfigurationWizard();
         break;
       case 'logout':
         this.authenticationService.logout().subscribe({
@@ -248,5 +310,59 @@ export class RibbonComponent implements OnInit, OnDestroy {
       default:
         break;
     }
+  }
+
+  /**
+   * The wizard's six buttons each close the dialog with the tour they want
+   * started; the caller is what turns that answer into a destination. Opening
+   * the dialog without subscribing leaves every button doing nothing.
+   */
+  private openConfigurationWizard(): void {
+    const destinations: Record<number, [keyof ConfigurationWizardService, string]> = {
+      1: [
+        'showToolbar',
+        '/home'
+      ],
+      2: [
+        'showCreateOffice',
+        '/organization'
+      ],
+      3: [
+        'showDatatables',
+        '/system'
+      ],
+      4: [
+        'showChartofAccounts',
+        '/accounting'
+      ],
+      5: [
+        'showCharges',
+        '/products'
+      ],
+      6: [
+        'showManageFunds',
+        '/organization'
+      ]
+    };
+
+    this.dialog
+      .open(ConfigurationWizardComponent, {})
+      .afterClosed()
+      .subscribe((response: { show: number } | undefined) => {
+        const destination = destinations[response?.show ?? 0];
+        if (!destination) {
+          return;
+        }
+        const [
+          flag,
+          route
+        ] = destination;
+        (this.configurationWizardService[flag] as boolean) = true;
+        if (flag === 'showToolbar') {
+          this.router.routeReuseStrategy.shouldReuseRoute = () => false;
+          this.router.onSameUrlNavigation = 'reload';
+        }
+        this.router.navigate([route]);
+      });
   }
 }

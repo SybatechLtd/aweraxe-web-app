@@ -48,10 +48,24 @@ export interface RibbonGroup {
   commands: RibbonCommand[];
 }
 
+/**
+ * The Create / Import buttons one page carries, with the route that page is at.
+ *
+ * The ribbon leads with the entry matching the open URL, so the commands on the
+ * bar are the ones the screen itself offers rather than a second list of them.
+ */
+export interface ResourceActions {
+  /** Route segments, ':clientId'-style parameters included. */
+  route: string[];
+  commands: RibbonCommand[];
+}
+
 export interface RibbonTab {
   id: string;
   /** Translation key. */
   label: string;
+  /** Permission the whole tab needs, as the toolbar menu it came from used. */
+  permission?: string;
   /**
    * The backstage tab. Painted brand-filled with a white label, as File is in
    * Office -- it holds what you do to the session rather than to the record.

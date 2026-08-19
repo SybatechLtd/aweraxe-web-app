@@ -1,0 +1,92 @@
+{
+  "$comment": [
+    "The console's top menu, transcribed verbatim from the Mifos X toolbar as it",
+    "stood at commit eba51e08e (src/app/core/shell/toolbar/toolbar.component.html,",
+    "before the rebrand replaced the menus with the ribbon).",
+    "",
+    "This file is the ONLY hand-maintained part of the ribbon: it names the tabs",
+    "and their children. Everything a tab actually contains -- routes, labels,",
+    "icons, permissions -- is read out of the app's own templates by",
+    "tools/ribbon/generate.js. Nothing here is invented; if a menu item is not in",
+    "the upstream toolbar, it does not belong in this file.",
+    "",
+    "'landing' marks a child that has a page of tiles of its own. Those tiles",
+    "become the group's commands. A child without one is a plain destination and",
+    "contributes the link itself plus whatever action buttons its page carries."
+  ],
+  "tabs": [
+    {
+      "id": "file",
+      "label": "labels.menus.File",
+      "backstage": true,
+      "source": "applicationMenu + the Configuration Wizard toolbar item",
+      "children": [
+        {
+          "label": "labels.menus.Configuration Wizard",
+          "action": "wizard",
+          "permission": "READ_CONFIG_WIZARD",
+          "icon": "info"
+        },
+        { "label": "labels.menus.Profile", "route": "/profile", "icon": "user" },
+        { "label": "labels.menus.Settings", "route": "/settings", "icon": "cog" },
+        { "label": "labels.menus.Help", "action": "help", "icon": "question-circle" },
+        { "label": "labels.menus.Sign Out", "action": "logout", "icon": "sign-out-alt" }
+      ]
+    },
+    {
+      "id": "institution",
+      "label": "labels.menus.Institution",
+      "permission": "READ_INSTITUTION",
+      "source": "institutionMenu",
+      "children": [
+        { "label": "labels.menus.Clients", "route": "/clients", "icon": "user" },
+        { "label": "labels.menus.Groups", "route": "/groups", "icon": "users" },
+        { "label": "labels.menus.Centers", "route": "/centers", "icon": "building" }
+      ]
+    },
+    {
+      "id": "accounting",
+      "label": "labels.menus.Accounting",
+      "permission": "READ_ACCOUNTING",
+      "source": "the Accounting toolbar link",
+      "children": [
+        {
+          "label": "labels.menus.Accounting",
+          "route": "/accounting",
+          "landing": "accounting/accounting.component.html"
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "label": "labels.menus.Reports",
+      "permission": "READ_REPORTS",
+      "source": "reportsMenu",
+      "children": [
+        { "label": "labels.menus.All", "route": "/reports", "icon": "chart-bar" },
+        { "label": "labels.menus.Clients", "route": "/reports/Client", "icon": "user" },
+        { "label": "labels.menus.Loans", "route": "/reports/Loan", "icon": "hand-holding-usd" },
+        { "label": "labels.menus.Savings", "route": "/reports/Savings", "icon": "money-bill-alt" },
+        { "label": "labels.menus.Funds", "route": "/reports/Fund", "icon": "money-check" },
+        { "label": "labels.menus.Accounting", "route": "/reports/Accounting", "icon": "book" }
+      ]
+    },
+    {
+      "id": "admin",
+      "label": "labels.menus.Admin",
+      "permission": "READ_ADMIN",
+      "source": "adminMenu",
+      "children": [
+        { "label": "labels.menus.Users", "route": "/appusers", "icon": "user-tie" },
+        {
+          "label": "labels.menus.Organization",
+          "route": "/organization",
+          "landing": "organization/organization.component.html"
+        },
+        { "label": "labels.menus.System", "route": "/system", "landing": "system/system.component.html" },
+        { "label": "labels.menus.Products", "route": "/products", "landing": "products/products.component.html" },
+        { "label": "labels.menus.Templates", "route": "/templates", "icon": "file-alt" }
+      ]
+    }
+  ]
+}
